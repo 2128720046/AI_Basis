@@ -1,0 +1,42 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local datasets and generated artifacts; keep only the directory indexes
+/data/*
+!/data/README.md
+/outputs/*
+!/outputs/README.md
+*.pdparams
+*.pdopt
+*.pdmodel
+*.pdiparams
+*.onnx
+*.log
+
+# Existing document-processing intermediates
+/docx_render/
+/docx_unzip/
+/tmp_pdf_page/
+/pdf_text.txt
+/aistudio_page.html
+
+# Local machine configuration and secret-bearing files
+/configs/local*.json
+/configs/environment.lock.txt
+*.pem
+*.key

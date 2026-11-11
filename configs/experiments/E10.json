@@ -1,0 +1,18 @@
+{
+  "experiment": {
+    "id": "E10",
+    "name": "resnet18_e10",
+    "kind": "tuning",
+    "changed_factors": [
+      "preprocess.augmentation.enabled"
+    ]
+  },
+  "model": {
+    "name": "resnet18"
+  },
+  "preprocess": {
+    "augmentation": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "experiment": {
+    "id": "E11",
+    "name": "vgg11_e11",
+    "kind": "tuning",
+    "changed_factors": [
+      "preprocess.input_size"
+    ]
+  },
+  "model": {
+    "name": "vgg11"
+  },
+  "preprocess": {
+    "input_size": [
+      128,
+      128
+    ]
+  }
+}

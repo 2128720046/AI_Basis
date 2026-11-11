@@ -1,0 +1,13 @@
+experiment_id,model,reference,change,owner,status
+E01,vgg11,,baseline,,planned
+E02,resnet18,,baseline,,planned
+E03,vgg11,E01,training.optimizer.learning_rate,,planned
+E04,vgg11,E01,training.optimizer.learning_rate,,planned
+E05,resnet18,E02,training.optimizer.learning_rate,,planned
+E06,resnet18,E02,training.optimizer.learning_rate,,planned
+E07,vgg11,E01,training.optimizer.name,,planned
+E08,resnet18,E02,training.optimizer.name,,planned
+E09,vgg11,E01,preprocess.augmentation.enabled,,planned
+E10,resnet18,E02,preprocess.augmentation.enabled,,planned
+E11,vgg11,E01,preprocess.input_size,,planned
+E12,resnet18,E02,preprocess.input_size,,planned

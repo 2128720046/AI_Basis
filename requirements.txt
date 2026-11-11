@@ -1,0 +1,5 @@
+# Training dependencies will be pinned after the first hardware smoke run.
+# Target stack: PaddlePaddle (choose ONE CPU/GPU distribution), NumPy,
+# Pillow, pandas, scikit-learn, matplotlib; Web dependencies remain undecided.
+# This file does not currently install a working training environment.
+# The standard-library repository management tools need no third-party packages.

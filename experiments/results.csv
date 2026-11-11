@@ -1,0 +1,1 @@
+experiment_id,run_id,owner,status,config_sha256,git_commit,best_epoch,val_accuracy,val_macro_precision,val_macro_recall,val_macro_f1,elapsed_seconds,artifact_uri,artifact_sha256,notes
