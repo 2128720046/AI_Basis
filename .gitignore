@@ -27,6 +27,8 @@ Thumbs.db
 *.pdiparams
 *.onnx
 *.log
+*.pt
+*.pth
 
 # Existing document-processing intermediates
 /docx_render/

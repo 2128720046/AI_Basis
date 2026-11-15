@@ -1,5 +1,9 @@
-# Training dependencies will be pinned after the first hardware smoke run.
-# Target stack: PaddlePaddle (choose ONE CPU/GPU distribution), NumPy,
-# Pillow, pandas, scikit-learn, matplotlib; Web dependencies remain undecided.
-# This file does not currently install a working training environment.
-# The standard-library repository management tools need no third-party packages.
+# 当前实现使用 PyTorch（CPU/GPU 同一包），版本以实际训练设备为准。
+# 若团队最终统一到 PaddlePaddle，需迁移模型、训练与评估代码后重写本文件。
+# 仓库管理工具只依赖标准库，不需要安装以下依赖。
+
+torch>=2.2
+torchvision>=0.17
+numpy
+pillow
+matplotlib

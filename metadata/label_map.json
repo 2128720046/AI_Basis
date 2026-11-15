@@ -1,0 +1,217 @@
+[
+  {
+    "class_id": 0,
+    "name_en": "Speed limit 20 km/h",
+    "name_zh": "限速20公里/小时"
+  },
+  {
+    "class_id": 1,
+    "name_en": "Speed limit 30 km/h",
+    "name_zh": "限速30公里/小时"
+  },
+  {
+    "class_id": 2,
+    "name_en": "Speed limit 50 km/h",
+    "name_zh": "限速50公里/小时"
+  },
+  {
+    "class_id": 3,
+    "name_en": "Speed limit 60 km/h",
+    "name_zh": "限速60公里/小时"
+  },
+  {
+    "class_id": 4,
+    "name_en": "Speed limit 70 km/h",
+    "name_zh": "限速70公里/小时"
+  },
+  {
+    "class_id": 5,
+    "name_en": "Speed limit 80 km/h",
+    "name_zh": "限速80公里/小时"
+  },
+  {
+    "class_id": 6,
+    "name_en": "End of speed limit 80 km/h",
+    "name_zh": "解除限速80"
+  },
+  {
+    "class_id": 7,
+    "name_en": "Speed limit 100 km/h",
+    "name_zh": "限速100公里/小时"
+  },
+  {
+    "class_id": 8,
+    "name_en": "Speed limit 120 km/h",
+    "name_zh": "限速120公里/小时"
+  },
+  {
+    "class_id": 9,
+    "name_en": "No passing",
+    "name_zh": "禁止超车"
+  },
+  {
+    "class_id": 10,
+    "name_en": "No passing over 3.5t",
+    "name_zh": "禁止3.5吨以上货车超车"
+  },
+  {
+    "class_id": 11,
+    "name_en": "Right-of-way at intersection",
+    "name_zh": "右方来车先行"
+  },
+  {
+    "class_id": 12,
+    "name_en": "Priority road",
+    "name_zh": "干道优先"
+  },
+  {
+    "class_id": 13,
+    "name_en": "Yield",
+    "name_zh": "让行"
+  },
+  {
+    "class_id": 14,
+    "name_en": "Stop",
+    "name_zh": "停车让行"
+  },
+  {
+    "class_id": 15,
+    "name_en": "No vehicles",
+    "name_zh": "禁止机动车通行"
+  },
+  {
+    "class_id": 16,
+    "name_en": "No vehicles over 3.5t",
+    "name_zh": "禁止3.5吨以上货车通行"
+  },
+  {
+    "class_id": 17,
+    "name_en": "No entry",
+    "name_zh": "禁止驶入"
+  },
+  {
+    "class_id": 18,
+    "name_en": "General caution",
+    "name_zh": "注意危险"
+  },
+  {
+    "class_id": 19,
+    "name_en": "Dangerous curve left",
+    "name_zh": "左侧危险弯道"
+  },
+  {
+    "class_id": 20,
+    "name_en": "Dangerous curve right",
+    "name_zh": "右侧危险弯道"
+  },
+  {
+    "class_id": 21,
+    "name_en": "Double curve",
+    "name_zh": "连续弯道"
+  },
+  {
+    "class_id": 22,
+    "name_en": "Bumpy road",
+    "name_zh": "路面不平"
+  },
+  {
+    "class_id": 23,
+    "name_en": "Slippery road",
+    "name_zh": "易滑路面"
+  },
+  {
+    "class_id": 24,
+    "name_en": "Road narrows right",
+    "name_zh": "右侧道路变窄"
+  },
+  {
+    "class_id": 25,
+    "name_en": "Road work",
+    "name_zh": "前方施工"
+  },
+  {
+    "class_id": 26,
+    "name_en": "Traffic signals",
+    "name_zh": "前方信号灯"
+  },
+  {
+    "class_id": 27,
+    "name_en": "Pedestrians",
+    "name_zh": "注意行人"
+  },
+  {
+    "class_id": 28,
+    "name_en": "Children crossing",
+    "name_zh": "注意儿童"
+  },
+  {
+    "class_id": 29,
+    "name_en": "Bicycles crossing",
+    "name_zh": "注意自行车"
+  },
+  {
+    "class_id": 30,
+    "name_en": "Beware ice or snow",
+    "name_zh": "注意冰雪"
+  },
+  {
+    "class_id": 31,
+    "name_en": "Wild animals crossing",
+    "name_zh": "注意野生动物"
+  },
+  {
+    "class_id": 32,
+    "name_en": "End of all limits",
+    "name_zh": "解除所有限速与超车限制"
+  },
+  {
+    "class_id": 33,
+    "name_en": "Turn right ahead",
+    "name_zh": "前方右转"
+  },
+  {
+    "class_id": 34,
+    "name_en": "Turn left ahead",
+    "name_zh": "前方左转"
+  },
+  {
+    "class_id": 35,
+    "name_en": "Ahead only",
+    "name_zh": "直行"
+  },
+  {
+    "class_id": 36,
+    "name_en": "Go straight or right",
+    "name_zh": "直行或右转"
+  },
+  {
+    "class_id": 37,
+    "name_en": "Go straight or left",
+    "name_zh": "直行或左转"
+  },
+  {
+    "class_id": 38,
+    "name_en": "Keep right",
+    "name_zh": "靠右行驶"
+  },
+  {
+    "class_id": 39,
+    "name_en": "Keep left",
+    "name_zh": "靠左行驶"
+  },
+  {
+    "class_id": 40,
+    "name_en": "Roundabout mandatory",
+    "name_zh": "环岛行驶"
+  },
+  {
+    "class_id": 41,
+    "name_en": "End of no passing",
+    "name_zh": "解除禁止超车"
+  },
+  {
+    "class_id": 42,
+    "name_en": "End of no passing over 3.5t",
+    "name_zh": "解除3.5吨以上货车超车禁令"
+  }
+]

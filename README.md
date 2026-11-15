@@ -1,8 +1,8 @@
 # 交通标志图像分类课设
 
-基于 GTSRB 的 43 类交通标志图像分类项目，使用 PaddlePaddle，对比 VGG11 与 ResNet18，完成训练、调参、评估和本地图片预测。
+基于 GTSRB 的 43 类交通标志图像分类项目，对比 VGG11 与 ResNet18，完成训练、调参、评估和本地图片预测。
 
-当前状态：已建立项目骨架、训练规范和实验管理工具；尚未实现数据下载、模型训练、评估或 Web 推理。不要把骨架检查通过写成模型训练完成。
+当前状态：已实现数据准备（43 类标签、track 分组划分、三份固定清单）、两个模型与公共训练/评估流程，并完成小轮数预实验；12 组正式实验、Web 推理和完整报告尚未完成。实现基于 PyTorch，团队若统一 PaddlePaddle 需迁移。预实验只用于验证流程，不作为正式结果。
 
 ## 从这里开始
 
@@ -25,7 +25,16 @@ python -m unittest discover -s tests -v
 
 `validate` 检查全部实验配置及差异；`show` 展示合并后的完整配置；`prepare` 在数据清单可用且检查通过后，创建独立的运行目录并保存输入快照；`summarize` 将运行状态汇总到 `outputs/run_index.csv`。目前未准备数据时，`prepare` 会明确报错，不会伪造运行结果。
 
-正式训练入口尚未实现。训练依赖版本须在实际训练设备上完成试跑后统一锁定，见 [环境要求](docs/TRAINING.md#环境与首次试跑)。
+数据、训练与评估入口（需先按 `requirements.txt` 安装依赖，并把 GTSRB 解压到 `data/gtsrb/`）：
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m traffic_sign.data.prepare --experiment E01   # 生成 metadata 下的标签、清单与统计
+python -m traffic_sign.training.train --experiment E01 # 按配置训练，产物在 outputs/runs/
+python -m traffic_sign.evaluation.evaluate --run outputs/runs/<run_id> --split test
+```
+
+训练脚本严格读取 `configs/` 合并后的配置，镜像地址、设备等变化写入配置或实验差异文件，不在代码里静默覆盖。默认 `runtime.device` 为 `gpu:0`；CPU 机器需在配置中改为 `cpu` 或显式传 `--device cpu`。
 
 ## 目录索引
 
