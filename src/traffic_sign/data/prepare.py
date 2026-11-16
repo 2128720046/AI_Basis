@@ -88,6 +88,7 @@ def read_rows(path: Path) -> list[dict]:
 
 
 def parse_sample(filename: str) -> tuple[int, int, int]:
+    """解析 GTSRB 文件名 {class:05d}_{track:05d}_{frame:05d}.png，返回 (class_id, track_id, frame_id)。"""
     parts = Path(filename).stem.split("_")
     if len(parts) != 3:
         raise ValueError(f"文件名不符合 GTSRB 规范: {filename}")
@@ -109,7 +110,7 @@ def build_train(root: Path, rows: list[dict], excluded: list[dict],
         if not target.is_file():
             excluded.append({"sample_id": relative, "split": "train", "reason": "missing_file"})
             continue
-        class_id, frame_id, track_id = parse_sample(Path(relative).name)
+        class_id, track_id, frame_id = parse_sample(Path(relative).name)
         if int(row["ClassId"]) != class_id:
             excluded.append({"sample_id": relative, "split": "train", "reason": "label_mismatch"})
             continue
@@ -233,6 +234,14 @@ def main():
     train_split, val_split = stratified_group_split(train_samples, seed, fraction)
     splits = {"train": train_split, "val": val_split, "test": test_samples}
     drop_cross_split_duplicates(splits, excluded)
+
+    # 自检：同一 (class, track) 不得同时出现在 train 和 val 中
+    train_tracks = {s["track_key"] for s in splits["train"]}
+    val_tracks = {s["track_key"] for s in splits["val"]}
+    leaked = train_tracks & val_tracks
+    if leaked:
+        raise SystemExit(f"track 泄漏：{len(leaked)} 组同时出现在 train 和 val，"
+                         f"例如 {sorted(leaked)[:3]}")
 
     for split, samples in splits.items():
         labels = {sample["label"] for sample in samples}

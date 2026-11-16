@@ -17,8 +17,12 @@ dist/
 Thumbs.db
 
 # Local datasets and generated artifacts; keep only the directory indexes
+# 保留 GTSRB 原始图片供复现，其余数据目录忽略
 /data/*
+!/data/gtsrb/
 !/data/README.md
+# LibreOffice 临时锁文件
+.~lock.*#
 /outputs/*
 !/outputs/README.md
 *.pdparams
