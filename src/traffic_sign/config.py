@@ -39,7 +39,7 @@ SCHEMA = {
                  "shuffle_train": bool, "drop_last": bool, "early_stopping": bool},
     "selection": {"primary": str, "secondary": str, "direction": str, "tie_breaker": str},
     "runtime": {"device": str, "output_root": str, "checkpoint_every_epochs": int,
-                "step_log_every": int},
+                "step_log_every": int, "cpu_threads": int, "checkpoint_every_steps": int},
 }
 
 
@@ -120,7 +120,7 @@ def validate_config(config: dict, template: dict, root: Path):
     d, p, m, t = (config[k] for k in ("dataset", "preprocess", "model", "training"))
     e, s, r = (config[k] for k in ("experiment", "selection", "runtime"))
     _require(config["schema_version"] == 1, "不支持的配置版本")
-    _require(bool(re.fullmatch(r"E\d{2,}", e["id"])), "实验 ID 必须为 E 加至少两位数字")
+    _require(bool(re.fullmatch(r"(?:E\d{2,}|RESNET18|VGG11)", e["id"])), "无效的运行配置标识")
     _require(bool(e["name"].strip()), "实验名称不能为空")
     _require(e["kind"] in ("baseline", "tuning", "supplement"), "未知实验类型")
     _require(len(set(e["changed_factors"])) == len(e["changed_factors"]), "变化项不能重复")
@@ -147,7 +147,7 @@ def validate_config(config: dict, template: dict, root: Path):
     _require(m["vgg_head"]["pool_size"] == [1, 1]
              and m["vgg_head"]["hidden_dims"] == [256]
              and m["vgg_head"]["dropout"] == 0.5, "当前轻量分类头固定，结构变更需扩展合同")
-    _require(not m["pretrained"] or e["kind"] == "supplement", "预训练必须单列 supplement 实验")
+    _require(not m["pretrained"], "当前仅支持从头训练，不自动下载预训练权重")
     for key in ("epochs", "batch_size", "gradient_accumulation_steps"):
         _require(t[key] > 0, f"training.{key} 必须为正整数")
     _require(t["seed"] >= 0 and t["num_workers"] >= 0, "种子/workers 不得为负")
@@ -167,57 +167,22 @@ def validate_config(config: dict, template: dict, root: Path):
                    "direction": "max", "tie_breaker": "earliest_epoch"}, "模型选择规则必须统一")
     _require(bool(re.fullmatch(r"cpu|gpu:\d+", r["device"])), "device 必须是 cpu 或 gpu:N")
     _require(r["checkpoint_every_epochs"] == 1 and r["step_log_every"] > 0, "保存/日志间隔无效")
+    _require(r["cpu_threads"] > 0 and r["checkpoint_every_steps"] > 0, "线程/断点间隔必须为正整数")
 
 
-def load_config(root: Path, experiment_id: str) -> dict:
-    _require(bool(re.fullmatch(r"E\d{2,}", experiment_id)), "无效实验 ID")
-    base = read_json(root / "configs/base.json")
-    _shape(base, SCHEMA)
-    patch = read_json(root / f"configs/experiments/{experiment_id}.json")
-    config = merge(base, patch)
+def load_config(root: Path, model: str | None = None, override: str | Path | None = None) -> dict:
+    config = read_json(root / "configs/base.json")
+    _shape(config, SCHEMA)
+    if model is not None:
+        _require(model in ("resnet18", "vgg11"), "未知模型")
+        config["model"]["name"] = model
+        config["experiment"].update(id=model.upper(), name=model)
+    if override is not None:
+        patch = read_json(root / override)
+        _require(isinstance(patch, dict) and not set(patch) - {"training", "preprocess", "runtime"},
+                 "覆盖配置仅允许 training、preprocess、runtime；两个模型必须共用固定数据清单")
+        _require(not isinstance(patch.get("runtime"), dict) or "output_root" not in patch["runtime"],
+                 "覆盖配置不可更改产物目录")
+        config = merge(config, patch)
     validate_config(config, SCHEMA, root)
-    _require(config["experiment"]["id"] == experiment_id, "实验 ID 与文件名不一致")
     return config
-
-
-def differences(left: dict, right: dict, prefix="") -> list[str]:
-    changed = []
-    for key in left:
-        path = f"{prefix}.{key}" if prefix else key
-        if isinstance(left[key], dict):
-            changed.extend(differences(left[key], right[key], path))
-        elif left[key] != right[key]:
-            changed.append(path)
-    return sorted(changed)
-
-
-def validate_matrix(root: Path) -> dict[str, dict]:
-    configs = {path.stem: load_config(root, path.stem)
-               for path in sorted((root / "configs/experiments").glob("E*.json"))}
-    _require({f"E{i:02d}" for i in range(1, 13)} <= configs.keys(), "缺少 E01–E12 配置")
-    one, two = copy.deepcopy(configs["E01"]), copy.deepcopy(configs["E02"])
-    one.pop("experiment"); two.pop("experiment")
-    _require(configs["E01"]["model"]["name"] == "vgg11"
-             and configs["E02"]["model"]["name"] == "resnet18", "基线模型映射错误")
-    _require(differences(one, two) == ["model.name"], "两个基线只能在模型名称上不同")
-    seen = set()
-    for key, config in configs.items():
-        info = config["experiment"]
-        scientific = copy.deepcopy(config)
-        scientific.pop("experiment"); scientific.pop("runtime")
-        signature = json_hash(scientific)
-        _require(signature not in seen, f"{key} 与已有实验科学设置重复")
-        seen.add(signature)
-        if key in ("E01", "E02"):
-            _require(info["kind"] == "baseline" and not info["changed_factors"], "基线声明错误")
-        elif info["kind"] == "tuning":
-            reference = copy.deepcopy(configs["E01" if config["model"]["name"] == "vgg11" else "E02"])
-            actual = copy.deepcopy(config)
-            reference.pop("experiment"); actual.pop("experiment")
-            reference.pop("runtime"); actual.pop("runtime")
-            delta = differences(reference, actual)
-            _require(bool(delta) and delta == sorted(info["changed_factors"]),
-                     f"{key} 实际变化 {delta} 与 changed_factors 不一致")
-    _require(all(configs[f"E{i:02d}"]["experiment"]["kind"] == "tuning" for i in range(3, 13)),
-             "E03–E12 必须为有效调参配置")
-    return configs

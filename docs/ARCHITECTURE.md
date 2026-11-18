@@ -13,13 +13,13 @@
 | 模块 | 约定 |
 | --- | --- |
 | `data/` | 样本包含 `image`、`label`、`sample_id`；图像为 float32 CHW，标签为 int64；批次 NCHW；测试标签只用于最终评估 |
-| `models/` | 计划接口 `build_model(config)`；输入 `[N,3,H,W]`，输出 `[N,43]` logits；不在模型内做 softmax |
+| `models/` | 接口 `build_model(config)`；输入 `[N,3,H,W]`，输出 `[N,43]` logits；不在模型内做 softmax |
 | `training/` | 两模型共用训练循环、优化器创建、随机种子、日志及保存流程；配置是唯一运行参数来源 |
 | `evaluation/` | eval 模式、禁用梯度，使用同一标签顺序和确定性预处理；指标定义见训练规范 |
 | `inference/` | 计划接口 `predict_image(image, checkpoint)`；输出 `class_id`、`class_name`、`confidence`；按 checkpoint 关联的标签及预处理还原 |
 | `apps/web/` | 负责上传、展示与友好错误提示；不重复模型、预处理及指标逻辑 |
 
-这里的模型和推理接口是待实现合同，当前没有可训练模型或预测函数。现有可运行内容是配置校验、数据清单检查、运行准备和汇总工具。
+模型、数据加载、训练和评估已统一使用 PaddlePaddle；单图预测函数和 Web 仍待实现。模型结构分别放在 models/resnet.py、models/vgg.py，启动入口分为 scripts/resnet/ 和 scripts/vgg/，两者复用 training 公共循环。正式产物按 outputs/runs/<model>/<run_id>/ 隔离，历史小样本测试训练归档于 outputs/测试训练/<model>/<run_id>/。
 
 ## 图像与模型约定
 
@@ -31,4 +31,6 @@ VGG11 保留卷积主体；初始分类头约定为自适应池化 `1×1` → Fl
 
 ## 当前可执行入口
 
-`scripts/manage.py` 是管理工具入口，调用 `traffic_sign.config`、`traffic_sign.data.manifests` 和 `traffic_sign.run_management`。正式训练、评估和预测脚本在对应功能实现后再增加，不放置会假装成功的空入口。
+`scripts/manage.py` 是管理工具入口，调用 `traffic_sign.config`、`traffic_sign.data.manifests` 和 `traffic_sign.run_management`。训练入口见 [脚本索引](../scripts/README.md)，评估入口为 traffic_sign.evaluation.evaluate；单图预测入口待实现。数据加载实际返回 (image, label, sample_id) 元组。
+
+阶段配置经 runtime.py 校验并保存选中输入快照；checkpoints.py 管理原子完整断点及哈希，train.py 执行保存/恢复和绘制曲线。数据加载使用按轮次确定排列的 BatchSampler、按样本确定增强种子，训练器按步重建 Paddle 随机种子，协议为 per_step_seed_v1。恢复新建子运行并保留父链，训练模型实现不处理日志或断点。详见训练规范。

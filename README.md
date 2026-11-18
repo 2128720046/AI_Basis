@@ -1,56 +1,43 @@
 # 交通标志图像分类课设
 
-基于 GTSRB 的 43 类交通标志图像分类项目，对比 VGG11 与 ResNet18，完成训练、调参、评估和本地图片预测。
-
-当前状态：已实现数据准备（43 类标签、track 分组划分、三份固定清单）、两个模型与公共训练/评估流程，并完成小轮数预实验；12 组正式实验、Web 推理和完整报告尚未完成。实现基于 PyTorch，团队若统一 PaddlePaddle 需迁移。预实验只用于验证流程，不作为正式结果。
+基于 GTSRB 的 43 类交通标志图像分类项目，使用 PaddlePaddle 对比 VGG11 与 ResNet18，完成训练、验证分析、最终评估和本地图片预测。两个模型的启动入口与产物目录独立，共用数据处理和训练器；Web 推理与完整报告仍待完成。
 
 ## 从这里开始
 
-1. 阅读 [项目共识](docs/PROJECT.md)，了解范围、分工和验收目标。
-2. 开发前阅读 [协作规范](docs/CONTRIBUTING.md) 与 [架构和接口](docs/ARCHITECTURE.md)。
-3. 训练前阅读 [训练规范](docs/TRAINING.md) 与 [数据规范](docs/DATA.md)。
-4. AI 开发遵守 [AGENT.md](AGENT.md)；全部规范见 [文档索引](docs/README.md)。
+1. 阅读 [项目共识](docs/PROJECT.md)，了解范围、结果目标和分工。
+2. 开发前阅读 [协作规范](docs/CONTRIBUTING.md) 与 [架构接口](docs/ARCHITECTURE.md)。
+3. 训练统一阅读 [动态调参与运行指南](docs/TRAINING.md)：ResNet18 和 VGG11 从头训练时共用完整的固定训练集；后续根据验证曲线调整超参。
+4. 数据约束见 [数据规范](docs/DATA.md)，已完成和未完成事项见 [交付验收](docs/DELIVERY.md)。
+5. AI 开发遵守 [AGENT.md](AGENT.md)；完整文档职责见 [文档索引](docs/README.md)。
 
-## 当前可以运行的命令
+## 环境与运行入口
 
-在项目根目录使用 Python 3.10 或更高版本。以下管理工具只使用标准库，不要求安装 PaddlePaddle。
-
-```powershell
-python scripts/manage.py validate
-python scripts/manage.py show --experiment E02
-python scripts/manage.py prepare --experiment E02 --owner your-name
-python scripts/manage.py summarize
-python -m unittest discover -s tests -v
-```
-
-`validate` 检查全部实验配置及差异；`show` 展示合并后的完整配置；`prepare` 在数据清单可用且检查通过后，创建独立的运行目录并保存输入快照；`summarize` 将运行状态汇总到 `outputs/run_index.csv`。目前未准备数据时，`prepare` 会明确报错，不会伪造运行结果。
-
-数据、训练与评估入口（需先按 `requirements.txt` 安装依赖，并把 GTSRB 解压到 `data/gtsrb/`）：
+在仓库根目录创建环境并安装依赖；已有可用环境无需重复创建：
 
 ```powershell
-$env:PYTHONPATH = "src"
-python -m traffic_sign.data.prepare --experiment E01   # 生成 metadata 下的标签、清单与统计
-python -m traffic_sign.training.train --experiment E01 # 按配置训练，产物在 outputs/runs/
-python -m traffic_sign.evaluation.evaluate --run outputs/runs/<run_id> --split test
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-训练脚本严格读取 `configs/` 合并后的配置，镜像地址、设备等变化写入配置或实验差异文件，不在代码里静默覆盖。默认 `runtime.device` 为 `gpu:0`；CPU 机器需在配置中改为 `cpu` 或显式传 `--device cpu`。
+训练、配置检查、恢复和曲线查看统一见 [训练指南](docs/TRAINING.md#当前训练入口与产物位置)。实际参数由本次配置和运行快照确定；固定的是数据隔离和可追溯要求，不是整套超参。6000 张的历史结果归档为“测试训练”。
+
+源码入口见 [脚本索引](scripts/README.md)，产物位置见 [产物索引](outputs/README.md)。原始图片放 `data/`，标签及固定划分放 `metadata/`。管理工具只准备或汇总运行，不代表真实训练已完成。
 
 ## 目录索引
 
 | 目录或文件 | 职责 | 索引 |
 | --- | --- | --- |
-| `docs/` | 项目共识、接口、训练与协作规范 | [规范索引](docs/README.md) |
-| `configs/` | 共享默认值与 E01–E12 实验差异 | [配置索引](configs/README.md) |
-| `metadata/` | 标签、数据划分、样本统计 | [数据元信息索引](metadata/README.md) |
+| `docs/` | 共识、接口、唯一训练指南与交付验收 | [文档索引](docs/README.md) |
+| `configs/` | 默认值与本次按需调整的训练配置 | [配置索引](configs/README.md) |
+| `metadata/` | 标签、固定划分、样本统计 | [数据元信息索引](metadata/README.md) |
 | `src/traffic_sign/` | 数据、模型、训练、评估、推理核心模块 | [代码索引](src/traffic_sign/README.md) |
-| `scripts/` | 从根目录启动的管理入口 | [脚本索引](scripts/README.md) |
+| `scripts/` | 两模型启动和运行管理入口 | [脚本索引](scripts/README.md) |
 | `apps/` | 展示应用，调用核心推理模块 | [应用索引](apps/README.md) |
-| `tests/` | 配置、数据约束及管理工具检查 | [测试索引](tests/README.md) |
-| `experiments/` | 人工维护的实验计划与精选结果索引 | [实验索引](experiments/README.md) |
-| `data/` | 原始与派生数据，本地存放 | [本地数据索引](data/README.md) |
-| `outputs/` | 每次运行的日志、权重和导出结果，本地存放 | [产物索引](outputs/README.md) |
-| `reports/` | 最终报告、选定图表与答辩材料 | [交付索引](reports/README.md) |
+| `tests/` | 配置、数据隔离和训练流程检查 | [测试索引](tests/README.md) |
+| `experiments/` | 人工确认的精选结果索引，不预排训练任务 | [结果索引](experiments/README.md) |
+| `data/` | 本地原始与派生数据 | [数据索引](data/README.md) |
+| `outputs/` | 独立运行的配置、日志、曲线和权重 | [产物索引](outputs/README.md) |
+| `reports/` | 最终报告、精选图表和答辩材料 | [交付索引](reports/README.md) |
 | `AGENT.md` | AI 开发规范的唯一正文 | [AI 规范](AGENT.md) |
 
-当前根目录原有的课程材料、报告脚本及临时目录保留原位。它们不属于训练程序；没有迁移或删除，后续整理时需单独确认。新代码和新产物按以上目录归档。
+原有课程材料保留原位，作为背景资料；当前训练决策以 TRAINING.md 和实际运行证据为准。只更新现有权威文档，不为每次尝试新增规划、报告或说明文件。

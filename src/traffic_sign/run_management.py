@@ -13,11 +13,12 @@ import subprocess
 import sys
 import tempfile
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from shutil import copyfile
 
-from traffic_sign.config import ContractError, json_hash, read_json, relative_path, validate_matrix
+from traffic_sign.config import ContractError, json_hash, read_json, relative_path
 from traffic_sign.data.manifests import validate_inputs
 
 
@@ -40,11 +41,57 @@ def file_hash(path: Path) -> str:
 
 
 def write_json(path: Path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
-                    encoding="utf-8")
+    temporary = path.with_name(path.name + ".tmp")
+    try:
+        with temporary.open("w", encoding="utf-8") as stream:
+            stream.write(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
-def capture_source(root: Path) -> dict:
+@contextmanager
+def run_lock(run_dir):
+    """进程退出后由操作系统释放；避免同时执行或恢复同一个运行。"""
+    with (run_dir / ".run.lock").open("a+b") as stream:
+        if stream.seek(0, 2) == 0:
+            stream.write(b"0")
+            stream.flush()
+        stream.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise ContractError("该运行仍被训练进程占用，请先结束原进程后再恢复") from exc
+        try:
+            yield
+        finally:
+            stream.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
+def source_fingerprints(root):
+    paths = [p for name in ("src", "scripts", "configs", "tests")
+             for p in (root / name).rglob("*") if p.is_file() and "__pycache__" not in p.parts]
+    paths += [root / name for name in ("requirements.txt", "pyproject.toml") if (root / name).is_file()]
+    return {p.relative_to(root).as_posix(): file_hash(p) for p in paths}
+
+
+def training_source(fingerprints):
+    return {name: digest for name, digest in fingerprints.items()
+            if name.startswith(("src/", "scripts/")) or name in ("requirements.txt", "pyproject.toml")}
+
+
+def capture_source(root: Path, *, require_clean: bool = True) -> dict:
     def git(*args):
         try:
             result = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
@@ -57,10 +104,13 @@ def capture_source(root: Path) -> dict:
 
     commit = git("rev-parse", "HEAD")
     status = git("status", "--porcelain=v1", "--untracked-files=all", "--", *SOURCE_PATHS)
-    if status:
+    if status and require_clean:
         raise ContractError("源码、配置、清单或测试存在未提交修改；请提交后再准备正式运行")
-    return {"git_commit": commit, "dirty": False, "source_paths": SOURCE_PATHS,
-            "git_status": [], "untracked_files": [], "working_tree_diff": ""}
+    return {"git_commit": commit, "dirty": bool(status), "source_paths": SOURCE_PATHS,
+            "git_status": status.splitlines(),
+            "untracked_files": [line[3:] for line in status.splitlines() if line.startswith("?? ")],
+            "working_tree_diff": git("diff", "HEAD", "--", *SOURCE_PATHS) if status else "",
+            "file_sha256": source_fingerprints(root)}
 
 
 def capture_environment() -> dict:
@@ -78,17 +128,14 @@ def capture_environment() -> dict:
             "note": "管理工具只记录可读取的包版本；训练器须补充并验证设备和GPU运行环境"}
 
 
-def prepare_run(root: Path, experiment_id: str, owner: str) -> Path:
+def prepare_run(root: Path, config: dict, owner: str) -> Path:
     root = root.resolve()
     if not owner.strip() or "\n" in owner or "\r" in owner:
         raise ContractError("负责人不能为空或含换行")
-    configs = validate_matrix(root)
-    if experiment_id not in configs:
-        raise ContractError(f"不存在实验: {experiment_id}")
-    config = configs[experiment_id]
     inputs = validate_inputs(root, config)
-    source = capture_source(root)
-    parent = relative_path(root, config["runtime"]["output_root"])
+    source = capture_source(root, require_clean=False)
+    experiment_id = config["experiment"]["id"]
+    parent = relative_path(root, config["runtime"]["output_root"]) / config["model"]["name"]
     parent.mkdir(parents=True, exist_ok=True)
     run_id = f"{experiment_id}_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{uuid.uuid4().hex[:8]}"
     target = parent / run_id
@@ -113,7 +160,7 @@ def prepare_run(root: Path, experiment_id: str, owner: str) -> Path:
         write_json(stage / "environment.json", capture_environment())
         now = timestamp()
         write_json(stage / "run.json", {"schema_version": 1, "run_id": run_id,
-                   "experiment_id": experiment_id, "owner": owner.strip(), "status": "prepared",
+                   "experiment_id": experiment_id, "kind": "formal", "owner": owner.strip(), "status": "prepared",
                    "created_at_utc": now, "started_at_utc": None, "finished_at_utc": None,
                    "parent_run_id": None, "error": None})
         (stage / "events.jsonl").write_text(json.dumps({"timestamp_utc": now,
@@ -127,11 +174,10 @@ def prepare_run(root: Path, experiment_id: str, owner: str) -> Path:
 
 def summarize_runs(root: Path) -> Path:
     root = root.resolve()
-    configs = validate_matrix(root)
-    parents = {relative_path(root, c["runtime"]["output_root"]) for c in configs.values()}
+    parents = [relative_path(root, "outputs/runs")]
     rows = []
     for parent in sorted(parents):
-        for path in sorted(parent.glob("*/run.json")):
+        for path in sorted(parent.rglob("run.json")):
             run = read_json(path)
             provenance = read_json(path.parent / "provenance.json")
             summary_path = path.parent / "summary.json"

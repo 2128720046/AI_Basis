@@ -1,8 +1,16 @@
 # 训练产物索引
 
+两个模型按目录隔离，每次运行再使用独立 run_id。目录由入口自动创建；本地空目录和产物不提交 Git。
+
 | 路径 | 用途 |
 | --- | --- |
-| `runs/<run_id>/` | 单次运行的配置、输入快照、状态、日志、权重、评估 |
-| `run_index.csv` | 通过管理工具生成的本地状态汇总 |
+| `runs/resnet18/<run_id>/` | ResNet18 全量训练的配置、输入快照、状态、日志、权重、评估 |
+| `runs/vgg11/<run_id>/` | VGG11 全量训练，同样的内部布局 |
+| `测试训练/<model>/<run_id>/` | 历史小样本测试训练，保留原运行编号、指标、权重和快照 |
+| `run_index.csv` | 管理工具仅汇总 `runs/` 中的全量训练 |
 
-本目录产物不提交 Git。不得覆盖、手工改分数或无确认删除运行；共享成果先验收并更新 `experiments/results.csv`。文件布局与必需日志见 [训练规范](../docs/TRAINING.md)。
+单次运行的 `checkpoints/` 存 best/last 别名、latest.json 指向的最近两份完整断点及逐轮 epoch_XXX.pdparams；恢复新建子运行，父目录和权重保留。`metrics_steps.csv`、`metrics_epochs.csv`、`console.log` 存日志；`evaluation/val/` 或 `evaluation/test/` 存评估。不要把权重移动到另一个模型或运行目录后继续训练。
+
+本目录产物不提交 Git。不得覆盖、手工改分数或无确认删除运行；共享成果先验收并更新 `experiments/results.csv`。规划、动态调参及完整运行约定统一见 [训练指南](../docs/TRAINING.md)。历史测试训练可重载验证评估，不进入正式汇总。
+
+每轮自动生成 training_curves.png、metrics_history.csv 和 validation_per_class_history.json。metrics_epochs.csv 仅本进程新完成轮次，metrics_history.csv 是恢复历史加当前已提交轮次；比较曲线使用后者，避免重复拼接。

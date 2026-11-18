@@ -1,9 +1,5 @@
-# 当前实现使用 PyTorch（CPU/GPU 同一包），版本以实际训练设备为准。
-# 若团队最终统一到 PaddlePaddle，需迁移模型、训练与评估代码后重写本文件。
-# 仓库管理工具只依赖标准库，不需要安装以下依赖。
-
-torch>=2.2
-torchvision>=0.17
-numpy
-pillow
-matplotlib
+# CPU 环境；GPU 机器按官方兼容要求选 paddlepaddle-gpu，不要同时安装两种发行包。
+paddlepaddle==3.3.1
+numpy==2.5.5
+pillow==13.0.0
+matplotlib==3.11.2

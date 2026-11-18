@@ -16,7 +16,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from traffic_sign.config import ContractError, load_config, read_json, validate_matrix
+from traffic_sign.config import ContractError, load_config, read_json
 from traffic_sign.data.manifests import COLUMNS, validate_inputs
 from traffic_sign.run_management import capture_source, file_hash, prepare_run, summarize_runs, write_json
 
@@ -66,80 +66,68 @@ class RepositoryContracts(unittest.TestCase):
             writer = csv.DictWriter(stream, fieldnames=COLUMNS)
             writer.writeheader(); writer.writerows(rows)
 
-    def test_shipped_matrix_has_twelve_distinct_comparable_experiments(self):
-        configs = validate_matrix(self.root)
-        self.assertEqual(len(configs), 12)
-        self.assertFalse(configs["E01"]["preprocess"]["augmentation"]["enabled"])
-        self.assertTrue(configs["E09"]["preprocess"]["augmentation"]["enabled"])
-
-    def test_unknown_base_or_patch_keys_are_rejected(self):
-        for relative in ("configs/base.json", "configs/experiments/E03.json"):
-            with self.subTest(relative=relative):
-                self.change(relative, lambda c: c.update({"typo": 1}))
+    def test_config_overrides_keep_the_shared_data_contract(self):
+        override = self.root / "override.json"
+        write_json(override, {"training": {"epochs": 7, "optimizer": {"learning_rate": 0.0003}}})
+        resnet = load_config(self.root, "resnet18", override)
+        vgg = load_config(self.root, "vgg11")
+        self.assertEqual(resnet["dataset"], vgg["dataset"])
+        self.assertEqual(resnet["training"]["epochs"], 7)
+        self.assertEqual(resnet["training"]["optimizer"]["learning_rate"], 0.0003)
+        for patch in ({"dataset": {"train_manifest": "subset.csv"}}, {"train_samples": 6000},
+                      {"training": {"unknown": 1}}, {"training": {"batch_size": True}},
+                      {"runtime": {"output_root": "outputs/subset"}}):
+            with self.subTest(patch=patch):
+                write_json(override, patch)
                 with self.assertRaises(ContractError):
-                    validate_matrix(self.root)
-                self.change(relative, lambda c: c.pop("typo"))
-
-    def test_invalid_type_cannot_masquerade_as_batch_size(self):
-        self.change("configs/experiments/E03.json", lambda c: c["training"].update({"batch_size": True}))
-        with self.assertRaises(ContractError):
-            validate_matrix(self.root)
-
-    def test_undeclared_change_is_rejected(self):
-        self.change("configs/experiments/E03.json", lambda c: c["training"].update({"batch_size": 16}))
-        with self.assertRaisesRegex(ContractError, "changed_factors"):
-            validate_matrix(self.root)
-
-    def test_baseline_drift_is_rejected(self):
-        self.change("configs/experiments/E02.json", lambda c: c.update({"training": {"epochs": 21}}))
-        with self.assertRaisesRegex(ContractError, "基线只能"):
-            validate_matrix(self.root)
-
-    def test_duplicate_tuning_is_rejected(self):
-        self.change("configs/experiments/E04.json", lambda c: c["training"]["optimizer"].update({"learning_rate": 0.0003}))
-        with self.assertRaisesRegex(ContractError, "重复"):
-            validate_matrix(self.root)
+                    load_config(self.root, "resnet18", override)
 
     def test_path_escape_is_rejected(self):
         self.change("configs/base.json", lambda c: c["runtime"].update({"output_root": "../runs"}))
         with self.assertRaises(ContractError):
-            validate_matrix(self.root)
+            load_config(self.root)
 
     def test_missing_data_fails_before_creating_run(self):
         with self.assertRaisesRegex(ContractError, "缺少"):
-            prepare_run(self.root, "E01", "tester")
+            prepare_run(self.root, load_config(self.root, "vgg11"), "tester")
         self.assertFalse((self.root / "outputs").exists())
 
     def test_track_leak_is_rejected(self):
         self.data_fixture()
         self.edit_row("val", lambda rows: rows[0].update({"track_id": "0:train"}))
         with self.assertRaisesRegex(ContractError, "track 泄漏"):
-            validate_inputs(self.root, load_config(self.root, "E01"))
+            validate_inputs(self.root, load_config(self.root, "vgg11"))
 
     def test_duplicate_image_across_splits_is_rejected(self):
         self.data_fixture()
         digest = hashlib.sha256(b"train-0").hexdigest()
         self.edit_row("val", lambda rows: rows[0].update({"file_sha256": digest}))
         with self.assertRaisesRegex(ContractError, "重复图片哈希"):
-            validate_inputs(self.root, load_config(self.root, "E01"))
+            validate_inputs(self.root, load_config(self.root, "vgg11"))
 
     def test_class_statistics_must_match_manifests(self):
         self.data_fixture()
         self.change("metadata/dataset_summary.json", lambda s: s["class_counts"]["val"].update({"0": 2}))
         with self.assertRaisesRegex(ContractError, "逐类统计"):
-            validate_inputs(self.root, load_config(self.root, "E01"))
+            validate_inputs(self.root, load_config(self.root, "vgg11"))
 
     def test_snapshots_are_immutable_and_runs_do_not_overwrite(self):
         self.data_fixture()
         source = {"git_commit": "test-commit", "dirty": False}
         with patch("traffic_sign.run_management.capture_source", return_value=source):
-            first = prepare_run(self.root, "E01", "tester")
-            second = prepare_run(self.root, "E01", "tester")
+            first = prepare_run(self.root, load_config(self.root, "vgg11"), "tester")
+            second = prepare_run(self.root, load_config(self.root, "vgg11"), "tester")
         self.assertNotEqual(first, second)
+        self.assertEqual(first.parent.name, "vgg11")
+        with patch("traffic_sign.run_management.capture_source", return_value=source):
+            resnet = prepare_run(self.root, load_config(self.root, "resnet18"), "tester")
+        self.assertEqual(resnet.parent.name, "resnet18")
         run = read_json(first / "run.json")
         self.assertEqual(run["status"], "prepared")
         self.assertIsNone(run["started_at_utc"])
         before = file_hash(first / "inputs/train.csv")
+        self.assertEqual(before, file_hash(self.root / "metadata/splits/train.csv"))
+        self.assertEqual(before, file_hash(resnet / "inputs/train.csv"))
         with (self.root / "metadata/splits/train.csv").open("a", encoding="utf-8") as stream:
             stream.write("changed-after-preparation\n")
         self.assertEqual(file_hash(first / "inputs/train.csv"), before)
@@ -148,7 +136,7 @@ class RepositoryContracts(unittest.TestCase):
         output = summarize_runs(self.root)
         with output.open(encoding="utf-8", newline="") as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 3)
         self.assertTrue(all(row["status"] == "prepared" and row["val_accuracy"] == "" for row in rows))
 
     def test_empty_summary_contains_header_only(self):

@@ -2,7 +2,6 @@
 
 只依赖标准库，不导入训练框架。用法（仓库根目录）：
     python -m traffic_sign.data.prepare
-    python -m traffic_sign.data.prepare --experiment E01
 """
 
 from __future__ import annotations
@@ -208,11 +207,10 @@ def tree_digest(samples_by_split: dict[str, list[dict]]) -> str:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=".", help="仓库根目录")
-    parser.add_argument("--experiment", default="E01", help="用于读取划分种子的实验")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
-    config = load_config(root, args.experiment)
+    config = load_config(root)
     dataset = config["dataset"]
     data_root = root / dataset["root"]
     seed = dataset["split_seed"]
