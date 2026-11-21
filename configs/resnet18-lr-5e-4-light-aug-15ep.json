@@ -1,0 +1,18 @@
+{
+  "training": {
+    "epochs": 15,
+    "optimizer": {
+      "learning_rate": 0.0005
+    }
+  },
+  "preprocess": {
+    "augmentation": {
+      "enabled": true,
+      "brightness": 0.2,
+      "contrast": 0.1,
+      "rotation_degrees": 0,
+      "blur_probability": 0,
+      "horizontal_flip": false
+    }
+  }
+}
