@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "experiment": {
+    "id": "RESNET18",
+    "name": "resnet18",
+    "kind": "baseline",
+    "changed_factors": []
+  },
+  "dataset": {
+    "name": "GTSRB",
+    "num_classes": 43,
+    "root": "data/gtsrb",
+    "label_map": "metadata/label_map.json",
+    "summary": "metadata/dataset_summary.json",
+    "train_manifest": "metadata/splits/train.csv",
+    "val_manifest": "metadata/splits/val.csv",
+    "test_manifest": "metadata/splits/test.csv",
+    "split_seed": 20261109,
+    "validation_fraction": 0.2,
+    "group_by": "track_id"
+  },
+  "preprocess": {
+    "color_mode": "RGB",
+    "input_size": [
+      96,
+      96
+    ],
+    "resize_mode": "letterbox",
+    "interpolation": "bilinear",
+    "padding_value": [
+      0,
+      0,
+      0
+    ],
+    "scale": 0.00392156862745098,
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "augmentation": {
+      "enabled": true,
+      "brightness": 0.2,
+      "contrast": 0.1,
+      "rotation_degrees": 0,
+      "blur_probability": 0,
+      "blur_radius": 1,
+      "horizontal_flip": false
+    }
+  },
+  "model": {
+    "name": "resnet18",
+    "pretrained": false,
+    "resnet_stem_pool_stride": 1,
+    "vgg_head": {
+      "pool_size": [
+        1,
+        1
+      ],
+      "hidden_dims": [
+        256
+      ],
+      "dropout": 0.5
+    }
+  },
+  "training": {
+    "seed": 20261109,
+    "epochs": 15,
+    "batch_size": 32,
+    "optimizer": {
+      "name": "adamw",
+      "learning_rate": 0.0005,
+      "weight_decay": 0.0001,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "epsilon": 1e-08,
+      "momentum": 0.9
+    },
+    "scheduler": "constant",
+    "loss": {
+      "name": "cross_entropy",
+      "label_smoothing": 0,
+      "class_weights": null
+    },
+    "precision": "fp32",
+    "gradient_accumulation_steps": 1,
+    "gradient_clip_norm": null,
+    "num_workers": 0,
+    "deterministic": true,
+    "shuffle_train": true,
+    "drop_last": false,
+    "early_stopping": false
+  },
+  "selection": {
+    "primary": "val_accuracy",
+    "secondary": "val_macro_f1",
+    "direction": "max",
+    "tie_breaker": "earliest_epoch"
+  },
+  "runtime": {
+    "device": "cpu",
+    "output_root": "outputs/runs",
+    "checkpoint_every_epochs": 1,
+    "step_log_every": 10,
+    "cpu_threads": 8,
+    "checkpoint_every_steps": 50
+  }
+}

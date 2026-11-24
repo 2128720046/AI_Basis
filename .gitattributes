@@ -1,0 +1,3 @@
+# Preserve the original bytes of archived run artifacts, including line endings.
+/outputs/runs/** -text whitespace=cr-at-eol
+"/outputs/测试训练/**" -text whitespace=cr-at-eol

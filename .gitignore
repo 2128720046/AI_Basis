@@ -16,7 +16,7 @@ dist/
 .DS_Store
 Thumbs.db
 
-# Local datasets and generated artifacts; keep only the directory indexes
+# Local datasets and generated artifacts
 # 保留 GTSRB 原始图片供复现，其余数据目录忽略
 /data/*
 !/data/gtsrb/
@@ -33,6 +33,68 @@ Thumbs.db
 *.log
 *.pt
 *.pth
+
+# Share only allowlisted training evidence; checkpoints, inputs and environment stay local.
+!/outputs/runs/
+/outputs/runs/*
+!/outputs/runs/*/
+/outputs/runs/*/*
+!/outputs/runs/*/*/
+/outputs/runs/*/*/*
+!/outputs/runs/*/*/config.resolved.json
+!/outputs/runs/*/*/stage.config.json
+!/outputs/runs/*/*/console.log
+!/outputs/runs/*/*/events.jsonl
+!/outputs/runs/*/*/metrics_epochs.csv
+!/outputs/runs/*/*/metrics_history.csv
+!/outputs/runs/*/*/metrics_steps.csv
+!/outputs/runs/*/*/model.txt
+!/outputs/runs/*/*/provenance.json
+!/outputs/runs/*/*/run.json
+!/outputs/runs/*/*/summary.json
+!/outputs/runs/*/*/training_curves.png
+!/outputs/runs/*/*/validation_per_class_history.json
+!/outputs/runs/*/*/validation_per_class.json
+!/outputs/runs/*/*/evaluation/
+/outputs/runs/*/*/evaluation/*
+!/outputs/runs/*/*/evaluation/val/
+/outputs/runs/*/*/evaluation/val/*
+!/outputs/runs/*/*/evaluation/val/metrics.json
+!/outputs/runs/*/*/evaluation/val/per_class.csv
+!/outputs/runs/*/*/evaluation/val/predictions.csv
+!/outputs/runs/*/*/evaluation/val/confusion_matrix.csv
+!/outputs/runs/*/*/evaluation/val/confusion_matrix.png
+!/outputs/runs/*/*/evaluation/val/errors.csv
+!/outputs/测试训练/
+/outputs/测试训练/*
+!/outputs/测试训练/*/
+/outputs/测试训练/*/*
+!/outputs/测试训练/*/*/
+/outputs/测试训练/*/*/*
+!/outputs/测试训练/*/*/config.resolved.json
+!/outputs/测试训练/*/*/stage.config.json
+!/outputs/测试训练/*/*/console.log
+!/outputs/测试训练/*/*/events.jsonl
+!/outputs/测试训练/*/*/metrics_epochs.csv
+!/outputs/测试训练/*/*/metrics_history.csv
+!/outputs/测试训练/*/*/metrics_steps.csv
+!/outputs/测试训练/*/*/model.txt
+!/outputs/测试训练/*/*/provenance.json
+!/outputs/测试训练/*/*/run.json
+!/outputs/测试训练/*/*/summary.json
+!/outputs/测试训练/*/*/training_curves.png
+!/outputs/测试训练/*/*/validation_per_class_history.json
+!/outputs/测试训练/*/*/validation_per_class.json
+!/outputs/测试训练/*/*/evaluation/
+/outputs/测试训练/*/*/evaluation/*
+!/outputs/测试训练/*/*/evaluation/val/
+/outputs/测试训练/*/*/evaluation/val/*
+!/outputs/测试训练/*/*/evaluation/val/metrics.json
+!/outputs/测试训练/*/*/evaluation/val/per_class.csv
+!/outputs/测试训练/*/*/evaluation/val/predictions.csv
+!/outputs/测试训练/*/*/evaluation/val/confusion_matrix.csv
+!/outputs/测试训练/*/*/evaluation/val/confusion_matrix.png
+!/outputs/测试训练/*/*/evaluation/val/errors.csv
 
 # Existing document-processing intermediates
 /docx_render/

@@ -1,0 +1,84 @@
+ResNet(
+  (conv1): Conv2D(3, 64, kernel_size=[7, 7], stride=[2, 2], padding=3, data_format=NCHW)
+  (bn1): BatchNorm2D(num_features=64, momentum=0.9, epsilon=1e-05)
+  (relu): ReLU()
+  (maxpool): MaxPool2D(kernel_size=3, stride=2, padding=1)
+  (layer1): Sequential(
+    (0): BasicBlock(
+      (conv1): Conv2D(64, 64, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn1): BatchNorm2D(num_features=64, momentum=0.9, epsilon=1e-05)
+      (relu): ReLU()
+      (conv2): Conv2D(64, 64, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn2): BatchNorm2D(num_features=64, momentum=0.9, epsilon=1e-05)
+    )
+    (1): BasicBlock(
+      (conv1): Conv2D(64, 64, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn1): BatchNorm2D(num_features=64, momentum=0.9, epsilon=1e-05)
+      (relu): ReLU()
+      (conv2): Conv2D(64, 64, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn2): BatchNorm2D(num_features=64, momentum=0.9, epsilon=1e-05)
+    )
+  )
+  (layer2): Sequential(
+    (0): BasicBlock(
+      (conv1): Conv2D(64, 128, kernel_size=[3, 3], stride=[2, 2], padding=1, data_format=NCHW)
+      (bn1): BatchNorm2D(num_features=128, momentum=0.9, epsilon=1e-05)
+      (relu): ReLU()
+      (conv2): Conv2D(128, 128, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn2): BatchNorm2D(num_features=128, momentum=0.9, epsilon=1e-05)
+      (downsample): Sequential(
+        (0): Conv2D(64, 128, kernel_size=[1, 1], stride=[2, 2], data_format=NCHW)
+        (1): BatchNorm2D(num_features=128, momentum=0.9, epsilon=1e-05)
+      )
+    )
+    (1): BasicBlock(
+      (conv1): Conv2D(128, 128, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn1): BatchNorm2D(num_features=128, momentum=0.9, epsilon=1e-05)
+      (relu): ReLU()
+      (conv2): Conv2D(128, 128, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn2): BatchNorm2D(num_features=128, momentum=0.9, epsilon=1e-05)
+    )
+  )
+  (layer3): Sequential(
+    (0): BasicBlock(
+      (conv1): Conv2D(128, 256, kernel_size=[3, 3], stride=[2, 2], padding=1, data_format=NCHW)
+      (bn1): BatchNorm2D(num_features=256, momentum=0.9, epsilon=1e-05)
+      (relu): ReLU()
+      (conv2): Conv2D(256, 256, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn2): BatchNorm2D(num_features=256, momentum=0.9, epsilon=1e-05)
+      (downsample): Sequential(
+        (0): Conv2D(128, 256, kernel_size=[1, 1], stride=[2, 2], data_format=NCHW)
+        (1): BatchNorm2D(num_features=256, momentum=0.9, epsilon=1e-05)
+      )
+    )
+    (1): BasicBlock(
+      (conv1): Conv2D(256, 256, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn1): BatchNorm2D(num_features=256, momentum=0.9, epsilon=1e-05)
+      (relu): ReLU()
+      (conv2): Conv2D(256, 256, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn2): BatchNorm2D(num_features=256, momentum=0.9, epsilon=1e-05)
+    )
+  )
+  (layer4): Sequential(
+    (0): BasicBlock(
+      (conv1): Conv2D(256, 512, kernel_size=[3, 3], stride=[2, 2], padding=1, data_format=NCHW)
+      (bn1): BatchNorm2D(num_features=512, momentum=0.9, epsilon=1e-05)
+      (relu): ReLU()
+      (conv2): Conv2D(512, 512, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn2): BatchNorm2D(num_features=512, momentum=0.9, epsilon=1e-05)
+      (downsample): Sequential(
+        (0): Conv2D(256, 512, kernel_size=[1, 1], stride=[2, 2], data_format=NCHW)
+        (1): BatchNorm2D(num_features=512, momentum=0.9, epsilon=1e-05)
+      )
+    )
+    (1): BasicBlock(
+      (conv1): Conv2D(512, 512, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn1): BatchNorm2D(num_features=512, momentum=0.9, epsilon=1e-05)
+      (relu): ReLU()
+      (conv2): Conv2D(512, 512, kernel_size=[3, 3], padding=1, data_format=NCHW)
+      (bn2): BatchNorm2D(num_features=512, momentum=0.9, epsilon=1e-05)
+    )
+  )
+  (avgpool): AdaptiveAvgPool2D(output_size=(1, 1))
+  (fc): Linear(in_features=512, out_features=43, dtype=float32)
+)
