@@ -46,7 +46,7 @@ VGG11 和 ResNet18 的正式训练从头开始，均使用 [固定训练清单](
 
 ## 怎样把决定落实为配置和记录
 
-[共享配置](../configs/base.json) 提供两个模型的初始参数；各模型入口选定对应结构。需要单独调参时，`--config <覆盖配置.json>` 可覆盖 `training`、`preprocess`、`runtime` 的受支持设置，不能覆盖固定清单、缩减训练集或指定产物目录。
+[共享配置](../configs/base.json) 提供两个模型的初始参数；各模型入口选定对应结构。需要单独调参时，`--config <覆盖配置.json>` 可覆盖 `training`、`preprocess`、`runtime` 的受支持设置，以及 ResNet18 的 `model.resnet_stem_pool_stride`（见[架构接口](ARCHITECTURE.md#图像与模型约定)）；不能覆盖固定清单、缩减训练集或指定产物目录。
 
 当前全量训练起点为 10 轮、batch=32、96×96、AdamW、LR=0.001、无增强和 CPU 8 线程。以后根据实际验证曲线调整这些参数，不把它们当作固定要求。
 
