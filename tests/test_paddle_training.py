@@ -74,6 +74,23 @@ class PaddleMigrationTests(unittest.TestCase):
                 np.testing.assert_allclose(expected, replacement(x).numpy(), rtol=1e-6, atol=1e-6)
                 self.assertFalse(path.with_name(path.name + ".tmp").exists())
 
+    def test_resnet_stem_pool_stride_preserves_channels_and_parameter_count(self):
+        config = load_config(ROOT, "resnet18")
+        with paddle.no_grad():
+            x = paddle.ones([1, 3, 96, 96])
+            for stride, size in ((None, 24), (2, 24), (1, 48)):
+                with self.subTest(stride=stride):
+                    if stride is None:
+                        config["model"].pop("resnet_stem_pool_stride")
+                    else:
+                        config["model"]["resnet_stem_pool_stride"] = stride
+                    model = build_model(config)
+                    model.eval()
+                    feature = model.maxpool(model.relu(model.bn1(model.conv1(x))))
+                    self.assertEqual(list(feature.shape), [1, 64, size, size])
+                    self.assertEqual(list(model(x).shape), [1, 43])
+                    self.assertEqual(sum(p.numel().item() for p in model.parameters()), 11208171)
+
     def test_preprocessing_uses_config_scale_and_is_repeatable(self):
         config = load_config(ROOT, "resnet18")
         config["preprocess"].update(input_size=[32, 48], scale=0.01, mean=[0, 0, 0], std=[1, 1, 1])
@@ -130,21 +147,33 @@ class PaddleMigrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             self.fixture(root)
+            profile_path = root / "configs/test-override.json"
+            profile = json.loads(profile_path.read_text(encoding="utf-8"))
+            profile["model"] = {"resnet_stem_pool_stride": 1}
+            profile_path.write_text(json.dumps(profile), encoding="utf-8")
             with patch.object(sys, "argv", ["train", "--root", str(root), "--config", "configs/test-override.json"]):
                 main(expected_model="resnet18")
             runs = list((root / "outputs/runs/resnet18").iterdir())
             self.assertEqual(len(runs), 1)
             run = runs[0]
             self.assertEqual(json.loads((run / "run.json").read_text(encoding="utf-8"))["status"], "completed")
+            snapshot = json.loads((run / "config.resolved.json").read_text(encoding="utf-8"))
+            self.assertEqual(snapshot["model"]["resnet_stem_pool_stride"], 1)
+            self.assertIn("MaxPool2D(kernel_size=3, stride=1, padding=1)",
+                          (run / "model.txt").read_text(encoding="utf-8"))
             state = paddle.load(str(run / "checkpoints/last.state.pkl"))
             self.assertEqual(state["completed_epochs"], 1)
             self.assertEqual(state["epoch"], 2)
             self.assertIn("optimizer", state)
             self.assertIn("paddle_rng", state)
-            # 破坏共享清单后仍能使用本次快照进行验证评估。
+            # 改回覆盖配置并破坏共享清单后，评估仍应按运行快照重建。
+            profile.pop("model")
+            profile_path.write_text(json.dumps(profile), encoding="utf-8")
             (root / "metadata/splits/val.csv").write_text("changed", encoding="utf-8")
-            with patch.object(sys, "argv", ["evaluate", "--root", str(root), "--run", str(run), "--split", "val"]):
+            with (patch.object(sys, "argv", ["evaluate", "--root", str(root), "--run", str(run), "--split", "val"]),
+                  patch("traffic_sign.evaluation.evaluate.build_model", wraps=build_model) as eval_builder):
                 evaluate_main()
+            eval_builder.assert_called_once_with(snapshot)
             with (run / "evaluation/val/predictions.csv").open(encoding="utf-8-sig") as stream:
                 reader = csv.DictReader(stream)
                 predictions = list(reader)
@@ -207,6 +236,8 @@ class ResumeTests(unittest.TestCase):
                 profile_path = root / "configs/test-override.json"
                 profile = json.loads(profile_path.read_text(encoding="utf-8"))
                 profile["runtime"]["cpu_threads"] = threads
+                if model_name == "resnet18":
+                    profile["model"] = {"resnet_stem_pool_stride": 1}
                 profile_path.write_text(json.dumps(profile), encoding="utf-8")
                 env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), PYTHONIOENCODING="utf-8",
                            OMP_NUM_THREADS=str(threads), MKL_NUM_THREADS=str(threads), OPENBLAS_NUM_THREADS=str(threads),
@@ -242,6 +273,8 @@ train.main()
                               f"{(exc.stderr or b'').decode('utf-8', 'replace')}")
                 self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
                 child = next(p for p in directory.iterdir() if p not in (baseline, parent))
+                self.assertEqual((child / "config.resolved.json").read_bytes(),
+                                 (parent / "config.resolved.json").read_bytes())
                 for name in ("best.pdparams", "last.pdparams"):
                     expected = paddle.load(str(baseline / "checkpoints" / name))
                     actual = paddle.load(str(child / "checkpoints" / name))

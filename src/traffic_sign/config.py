@@ -27,7 +27,7 @@ SCHEMA = {
                    "augmentation": {"enabled": bool, "brightness": float, "contrast": float,
                                     "rotation_degrees": float, "blur_probability": float,
                                     "blur_radius": float, "horizontal_flip": bool}},
-    "model": {"name": str, "pretrained": bool,
+    "model": {"name": str, "pretrained": bool, "resnet_stem_pool_stride": int,
               "vgg_head": {"pool_size": [int, int], "hidden_dims": [int], "dropout": float}},
     "training": {"seed": int, "epochs": int, "batch_size": int,
                  "optimizer": {"name": str, "learning_rate": float, "weight_decay": float,
@@ -116,6 +116,10 @@ def _shape(value, template, name="config"):
 
 
 def validate_config(config: dict, template: dict, root: Path):
+    # Keep legacy snapshots byte/hash compatible; only the validation view gets a default.
+    model = config.get("model") if isinstance(config, dict) else None
+    if isinstance(model, dict) and "resnet_stem_pool_stride" not in model:
+        config = {**config, "model": {**model, "resnet_stem_pool_stride": 2}}
     _shape(config, template)
     d, p, m, t = (config[k] for k in ("dataset", "preprocess", "model", "training"))
     e, s, r = (config[k] for k in ("experiment", "selection", "runtime"))
@@ -147,6 +151,9 @@ def validate_config(config: dict, template: dict, root: Path):
     _require(m["vgg_head"]["pool_size"] == [1, 1]
              and m["vgg_head"]["hidden_dims"] == [256]
              and m["vgg_head"]["dropout"] == 0.5, "当前轻量分类头固定，结构变更需扩展合同")
+    _require(m["resnet_stem_pool_stride"] in (1, 2), "ResNet18 首个 MaxPool 步幅必须为 1 或 2")
+    _require(m["name"] == "resnet18" or m["resnet_stem_pool_stride"] == 2,
+             "ResNet18 首个 MaxPool 步幅不适用于 VGG11")
     _require(not m["pretrained"], "当前仅支持从头训练，不自动下载预训练权重")
     for key in ("epochs", "batch_size", "gradient_accumulation_steps"):
         _require(t[key] > 0, f"training.{key} 必须为正整数")
@@ -179,8 +186,12 @@ def load_config(root: Path, model: str | None = None, override: str | Path | Non
         config["experiment"].update(id=model.upper(), name=model)
     if override is not None:
         patch = read_json(root / override)
-        _require(isinstance(patch, dict) and not set(patch) - {"training", "preprocess", "runtime"},
-                 "覆盖配置仅允许 training、preprocess、runtime；两个模型必须共用固定数据清单")
+        _require(isinstance(patch, dict) and not set(patch) - {"training", "preprocess", "runtime", "model"},
+                 "覆盖配置仅允许受支持的 training、preprocess、runtime、model 设置；两个模型必须共用固定数据清单")
+        if "model" in patch:
+            _require(config["model"]["name"] == "resnet18" and isinstance(patch["model"], dict)
+                     and set(patch["model"]) == {"resnet_stem_pool_stride"},
+                     "仅 ResNet18 允许覆盖 model.resnet_stem_pool_stride")
         _require(not isinstance(patch.get("runtime"), dict) or "output_root" not in patch["runtime"],
                  "覆盖配置不可更改产物目录")
         config = merge(config, patch)
