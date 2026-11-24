@@ -1,6 +1,6 @@
 # 训练产物索引
 
-两个模型按目录隔离，每次运行再使用独立 run_id。目录由入口自动创建；本地空目录和产物不提交 Git。
+两个模型按目录隔离，每次运行再使用独立 run_id。目录由入口自动创建；只提交经核验的白名单训练证据。
 
 | 路径 | 用途 |
 | --- | --- |
@@ -11,6 +11,6 @@
 
 单次运行的 `checkpoints/` 存 best/last 别名、latest.json 指向的最近两份完整断点及逐轮 epoch_XXX.pdparams；恢复新建子运行，父目录和权重保留。`metrics_steps.csv`、`metrics_epochs.csv`、`console.log` 存日志；`evaluation/val/` 或 `evaluation/test/` 存评估。不要把权重移动到另一个模型或运行目录后继续训练。
 
-本目录产物不提交 Git。不得覆盖、手工改分数或无确认删除运行；共享成果先验收并更新 `experiments/results.csv`。规划、动态调参及完整运行约定统一见 [训练指南](../docs/TRAINING.md)。历史测试训练可重载验证评估，不进入正式汇总。
+白名单归档配置与来源快照、运行状态与摘要、终端与事件日志、批次和逐轮指标、逐类指标、模型摘要、训练曲线及已有验证评估。权重、优化器与续训断点、锁文件、环境快照和重复的输入清单留在本地，团队接收权重用独立产物包。Git 中的日志归档不能直接用于续训。不得覆盖、手工改分数或无确认删除运行；共享成果先验收并更新 `experiments/results.csv`。规划、动态调参及完整运行约定统一见 [训练指南](../docs/TRAINING.md)。历史测试训练可重载验证评估，不进入正式汇总。
 
 每轮自动生成 training_curves.png、metrics_history.csv 和 validation_per_class_history.json。metrics_epochs.csv 仅本进程新完成轮次，metrics_history.csv 是恢复历史加当前已提交轮次；比较曲线使用后者，避免重复拼接。

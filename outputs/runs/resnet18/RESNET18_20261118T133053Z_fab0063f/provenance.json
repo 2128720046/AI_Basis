@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "config_sha256": "79e67d74550aca0d6cfff2c0392c93f2b80963070b1b015b6b954d783cd6e000",
+  "input_sha256": {
+    "label_map.json": "b83728e966f5dde0499464887dc3d8d7a9a65b8fd7052721fcad920945561d07",
+    "dataset_summary.json": "d6303912307f017c2e86d6280cd85b01f54b694fd0868ae2caf0feb551139d6c",
+    "train.csv": "d62b574605591d1668524f0ed56d5c1018bb2d43a1fbc150f41f06270f0ae98b",
+    "val.csv": "13dea95e35a9355e77cd7fe7ec9513e2293b04f5664994e59f879d5dbd55a5b1",
+    "test.csv": "5a662b818fe83e1becdf83f9aefbf9b39a131cc50141f30fe7085eb07248fb48"
+  },
+  "source": {
+    "git_commit": "6c2e4d7c0adbf01f058fce47fb0c10440d12a676",
+    "dirty": false,
+    "source_paths": [
+      "src",
+      "scripts",
+      "configs",
+      "metadata",
+      "tests",
+      "pyproject.toml",
+      "requirements.txt"
+    ],
+    "git_status": [],
+    "untracked_files": [],
+    "working_tree_diff": "",
+    "file_sha256": {
+      "src/traffic_sign/config.py": "682a165e9b3f0491e9389917ee8206f3bd0319ccf7a7aef6983aabb0a30943e8",
+      "src/traffic_sign/README.md": "c58f0978a282db7947d33c1f1d17c48ec57efccfb42181f22864c0e93cc828a7",
+      "src/traffic_sign/run_management.py": "0169d1d0a0d184d921d0ecb3e181033a65af7fe27b42d4b3bbfe8d6fbfa1e064",
+      "src/traffic_sign/__init__.py": "a59dc283b8820a7b7fef6af71222b83983bb37044d02c3365582af28b52344ed",
+      "src/traffic_sign/data/dataset.py": "4f3a936ee16e31c70f37bb3a863e8c11ee642fd410b298192c95c812cf44e12b",
+      "src/traffic_sign/data/manifests.py": "b4228c7dbd399f19829a3cf0973fc7fe7d7b9f96ed6ca97a27896a70a2ccbd69",
+      "src/traffic_sign/data/prepare.py": "93038a015d0ba84556b3481640855e98a28ee6c902e470871c8f2e6c874a4d2e",
+      "src/traffic_sign/data/__init__.py": "4baa8682927fcda8a7ff2b39747d9a882acd3647505b56e9cfa04e529decdacd",
+      "src/traffic_sign/evaluation/evaluate.py": "70aefd9275da52d75c8a693f6733427fc6c45aa9b714522e0576765ec15cc272",
+      "src/traffic_sign/evaluation/metrics.py": "77398b07d6432b3f6e1ceef1de5c42f95491cae01cec747d8326514a43588a11",
+      "src/traffic_sign/evaluation/__init__.py": "9abe83fcd2e01a9d7e219ecda4011a233f30b81f32b7605858d57a9be709cb47",
+      "src/traffic_sign/inference/__init__.py": "57eb3a12d1344abc4ecea2b39463c9e06083d933d0ff4b1d02d01b2e3c489ea2",
+      "src/traffic_sign/models/resnet.py": "297d111eaf1db6a2dfc0ac4d34d661ee7905451410726d8eb793b8d2410cc99d",
+      "src/traffic_sign/models/vgg.py": "fd3853143f5be446f900dba0bfee424167269ada19450262da23551fb0d12153",
+      "src/traffic_sign/models/__init__.py": "b5d400ac8c179a8cc5a92f2770193e4fc8eea33381f7e4014797fb5db81224a0",
+      "src/traffic_sign/training/bootstrap.py": "c8cb6b81b2d143afa9a0a5ea2096a45d5ca8e59bdb957d258a5996bcc6f1d759",
+      "src/traffic_sign/training/checkpoints.py": "37e6373d6e18576d8b58c94ead22bbd0e7546222cdaa4759c1ada815d362672a",
+      "src/traffic_sign/training/runtime.py": "8bf89c9b682ffa25a08f13333615b7e5b694972406546331a852fa6cdf9af52f",
+      "src/traffic_sign/training/train.py": "1a417ad61660f4fa255687f2ba91937830120059a79c566511fd754dcd63a2a6",
+      "src/traffic_sign/training/__init__.py": "0f74a80355a83b10c102ddf4fde6a62dcc251a81dad7070f4d08d2835d4f8cae",
+      "scripts/manage.py": "8a74b6d35d88fe9fd4fb0221660ccc645c09696ac3693bfc9bf878065b257f63",
+      "scripts/README.md": "8172699eecec8d6af01a435cc5b9113423dd214f38b76883641f0e06678a29a1",
+      "scripts/resnet/train.py": "6fd0398b73eae46b33af2dfafeb4d6442a86f657369959b84a6af852ac999edd",
+      "scripts/vgg/train.py": "0972e4ad9ced4e9efbfdf6f3f3f40d6d6da2ae5961e0339f7ef580d691efb2da",
+      "configs/base.json": "7426d84c27d4a05ecdb6cdfd30453e4db478b27c844a5a8bd26bfc6f41f93498",
+      "configs/README.md": "d030e711ce02901e78591971be1fe41e67c43cff61374171090d5b0af2b11c11",
+      "tests/README.md": "e4b6200bed3985caa7151a6be5ff4722b47bad85132149678684dad41c2cc93f",
+      "tests/test_management.py": "5d43a858b1fd497161c9177f7fcc7af89e7f1eb0bd632ab2f6c587f1fa342504",
+      "tests/test_paddle_training.py": "bb26743c97c7c76f68c560d70250483212f82e101b18849c285592679553a8bc",
+      "requirements.txt": "339f003822df1a1ffee7fa5982b9efca95a8c9859c763eed42bfda3f3f3b8619",
+      "pyproject.toml": "2324dc9e5c0a36a7dade02631521b11efce6169e40a55e41b1537d1b397125da"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "training": {
+    "epochs": 15,
+    "optimizer": {
+      "name": "sgd",
+      "learning_rate": 0.01,
+      "momentum": 0.9,
+      "weight_decay": 0.0001
+    }
+  },
+  "preprocess": {
+    "augmentation": {
+      "enabled": true,
+      "brightness": 0.2,
+      "contrast": 0.1,
+      "rotation_degrees": 0,
+      "blur_probability": 0,
+      "horizontal_flip": false
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": "RESNET18_20261119T021439Z_70856ddb",
+  "experiment_id": "RESNET18",
+  "kind": "formal",
+  "owner": "HCJ",
+  "status": "completed",
+  "created_at_utc": "2026-11-19T02:15:26+00:00",
+  "started_at_utc": "2026-11-19T02:15:26+00:00",
+  "finished_at_utc": "2026-11-19T06:40:08+00:00",
+  "parent_run_id": null,
+  "error": null
+}
