@@ -6,17 +6,19 @@ const el = {
   dropzone: document.getElementById("dropzone"),
   uploadHint: document.getElementById("upload-hint"),
   fileMeta: document.getElementById("file-meta"),
-  previewWrap: document.getElementById("preview-wrap"),
   preview: document.getElementById("preview"),
   predictButton: document.getElementById("predict-button"),
+  repredictButton: document.getElementById("repredict-button"),
   resetButton: document.getElementById("reset-button"),
   alert: document.getElementById("alert"),
   result: document.getElementById("result"),
   resultEmpty: document.getElementById("result-empty"),
+  resultEmptyText: document.getElementById("result-empty-text"),
   resultSuccess: document.getElementById("result-success"),
   resultClassId: document.getElementById("result-class-id"),
   resultClassName: document.getElementById("result-class-name"),
   resultConfidence: document.getElementById("result-confidence"),
+  confidenceBlock: document.getElementById("confidence-block"),
   confidenceFill: document.getElementById("confidence-fill"),
   resultRunId: document.getElementById("result-run-id"),
   resultModel: document.getElementById("result-model"),
@@ -63,6 +65,17 @@ function formatPercent(value) {
 
 function formatMetric(value) {
   return typeof value === "number" && Number.isFinite(value) ? formatPercent(value) : "未记录";
+}
+
+// 置信度区间决定指示灯颜色：<60% 红，60–85% 黄，≥85% 绿。
+function confidenceLevel(value) {
+  if (value >= 0.85) {
+    return "high";
+  }
+  if (value >= 0.6) {
+    return "mid";
+  }
+  return "low";
 }
 
 function displayModel(name) {
@@ -114,6 +127,7 @@ function renderResult() {
     el.resultClassName.textContent = result.class_name;
     el.resultConfidence.textContent = formatPercent(result.confidence);
     el.confidenceFill.style.width = `${Math.min(1, Math.max(0, result.confidence)) * 100}%`;
+    el.confidenceBlock.dataset.level = confidenceLevel(result.confidence);
     el.resultRunId.textContent = result.run_id;
     el.resultModel.textContent = displayModel(result.model_name || run.model_name);
     el.resultEpoch.textContent = Number.isInteger(run.best_epoch) ? `第 ${run.best_epoch} 轮` : "未记录";
@@ -125,15 +139,15 @@ function renderResult() {
   el.resultSuccess.hidden = true;
   el.resultEmpty.hidden = false;
   if (state.phase === "loading") {
-    el.resultEmpty.textContent = "正在加载运行列表…";
+    el.resultEmptyText.textContent = "正在加载运行列表…";
   } else if (state.phase === "predicting") {
-    el.resultEmpty.textContent = "预测中…";
+    el.resultEmptyText.textContent = "预测中…";
   } else if (state.phase === "error") {
-    el.resultEmpty.textContent = "本次未得到结果，请根据左侧提示处理后重试。";
+    el.resultEmptyText.textContent = "本次未得到结果，请根据左侧提示处理后重试。";
   } else if (state.phase === "ready") {
-    el.resultEmpty.textContent = "图片已就绪，点击“开始预测”。";
+    el.resultEmptyText.textContent = "图片已就绪，点击播放键开始预测。";
   } else {
-    el.resultEmpty.textContent = "选择运行和图片后开始预测。";
+    el.resultEmptyText.textContent = "选择运行和图片后开始预测。";
   }
 }
 
@@ -146,7 +160,7 @@ function render() {
   el.dropzone.classList.toggle("disabled", el.fileInput.disabled);
   el.dropzone.setAttribute("aria-disabled", String(el.fileInput.disabled));
   el.predictButton.disabled = !canPredict || state.phase === "predicting";
-  el.predictButton.textContent = state.phase === "predicting" ? "预测中…" : "开始预测";
+  el.repredictButton.disabled = !canPredict || state.phase === "predicting";
   el.resetButton.disabled = !(state.phase === "predicting" || state.file || state.result || state.error);
   el.result.setAttribute("aria-busy", String(state.phase === "predicting"));
   renderAlert();
@@ -200,7 +214,8 @@ function acceptFile(file) {
   }
   state.previewUrl = URL.createObjectURL(file);
   el.preview.src = state.previewUrl;
-  el.previewWrap.hidden = false;
+  el.preview.alt = `已选图片预览：${file.name}`;
+  el.dropzone.classList.add("has-file");
   el.fileMeta.hidden = false;
   el.fileMeta.textContent = `${file.name} · ${formatBytes(file.size)}`;
   render();
@@ -279,7 +294,8 @@ function reset() {
     state.previewUrl = null;
   }
   el.preview.removeAttribute("src");
-  el.previewWrap.hidden = true;
+  el.preview.alt = "已选图片预览";
+  el.dropzone.classList.remove("has-file");
   el.fileMeta.hidden = true;
   el.fileMeta.textContent = "";
   render();
@@ -372,6 +388,7 @@ document.addEventListener("dragover", (event) => event.preventDefault());
 document.addEventListener("drop", (event) => event.preventDefault());
 
 el.predictButton.addEventListener("click", predict);
+el.repredictButton.addEventListener("click", predict);
 el.resetButton.addEventListener("click", reset);
 
 bootstrap();

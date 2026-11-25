@@ -9,62 +9,115 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <div>
-        <p class="eyebrow">GTSRB · 43 类</p>
-        <h1>交通标志识别</h1>
+      <div class="brand">
+        <span class="route-plate" aria-hidden="true">
+          <span class="route-num">43</span>
+          <span class="route-label">GTSRB</span>
+        </span>
+        <div class="brand-text">
+          <p class="eyebrow">LOCAL INFERENCE TERMINAL</p>
+          <h1>交通标志识别</h1>
+        </div>
       </div>
-      <p class="header-note">本地单图预测 · 离线加载已登记的运行权重，不上传外部服务</p>
+      <p class="header-note">
+        <span class="note-plate">本地单图预测</span>
+        离线加载已登记的运行权重，不上传外部服务
+      </p>
     </div>
   </header>
 
   <main class="layout">
     <section class="panel" aria-labelledby="input-title">
-      <h2 id="input-title">选择运行与图片</h2>
-
-      <div class="field">
-        <label for="run-select">运行</label>
-        <select id="run-select" disabled>
-          <option>正在加载运行列表…</option>
-        </select>
-        <p class="hint">运行由启动参数登记；选项显示模型、run_id 与最佳轮次。</p>
+      <div class="panel-head">
+        <span class="panel-index" aria-hidden="true">01</span>
+        <h2 id="input-title">选择运行与图片</h2>
+        <button id="reset-button" type="button" class="icon-button"
+                aria-label="重置" title="重置" disabled>↻</button>
       </div>
 
       <div class="field">
+        <div class="field-head">
+          <label for="run-select">运行</label>
+          <span class="field-aux" aria-hidden="true">RUNTIME</span>
+        </div>
+        <div class="select-wrap">
+          <select id="run-select" disabled>
+            <option>正在加载运行列表…</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label">图片</span>
+          <span class="field-aux" aria-hidden="true">IMAGE</span>
+        </div>
         <label id="dropzone" class="dropzone" for="file-input" tabindex="0"
                role="button" aria-controls="file-input" aria-describedby="upload-hint">
           <input id="file-input" class="visually-hidden" type="file"
                  accept="image/png,image/jpeg" tabindex="-1" disabled>
-          <span class="dropzone-title">点击选择或拖放图片</span>
-          <span id="upload-hint" class="dropzone-hint">支持 PNG / JPEG，单个文件最大 10 MiB</span>
+          <span class="dropzone-empty">
+            <svg class="dropzone-icon" viewBox="0 0 48 48" width="42" height="42"
+                 aria-hidden="true" focusable="false">
+              <path d="M24 30V8m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="square"/>
+              <path d="M8 30v10h32V30" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="square"/>
+            </svg>
+            <span class="dropzone-title">点击选择或拖放图片</span>
+            <span id="upload-hint" class="dropzone-hint">支持 PNG / JPEG，单个文件最大 10 MiB</span>
+          </span>
+          <img id="preview" class="dropzone-preview" alt="已选图片预览">
+          <span class="dropzone-badge">点击重新上传</span>
         </label>
         <p id="file-meta" class="file-meta" hidden></p>
-      </div>
-
-      <figure id="preview-wrap" class="preview" hidden>
-        <img id="preview" alt="已选图片预览">
-        <figcaption>原图预览</figcaption>
-      </figure>
-
-      <div class="actions">
-        <button id="predict-button" type="button" disabled>开始预测</button>
-        <button id="reset-button" type="button" class="secondary" disabled>重置</button>
       </div>
 
       <p id="alert" class="alert" role="alert" aria-live="assertive" hidden></p>
     </section>
 
     <section class="panel" aria-labelledby="result-title">
-      <h2 id="result-title">预测结果</h2>
+      <div class="panel-head">
+        <span class="panel-index" aria-hidden="true">02</span>
+        <h2 id="result-title">预测结果</h2>
+      </div>
       <div id="result" class="result" aria-live="polite" aria-busy="false">
-        <p id="result-empty" class="empty">选择运行和图片后开始预测。</p>
-        <div id="result-success" hidden>
+        <div id="result-empty" class="empty">
+          <button id="predict-button" class="play-button" type="button"
+                  aria-label="开始预测" title="开始预测" disabled>
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+              <path d="M7 4l13 8-13 8z" fill="currentColor"/>
+            </svg>
+          </button>
+          <p id="result-empty-text" class="empty-text">选择运行和图片后开始预测。</p>
+        </div>
+        <div id="result-success" class="result-success" hidden>
           <p class="result-status">预测成功</p>
-          <dl class="result-grid">
-            <div><dt>类别 ID</dt><dd id="result-class-id"></dd></div>
-            <div><dt>中文类别</dt><dd id="result-class-name"></dd></div>
-            <div><dt>置信度</dt><dd id="result-confidence"></dd></div>
-          </dl>
-          <div class="confidence" aria-hidden="true"><span id="confidence-fill"></span></div>
+          <div class="readout">
+            <div class="readout-id">
+              <span class="readout-label">类别 ID</span>
+              <span id="result-class-id" class="readout-value"></span>
+            </div>
+            <div class="readout-main">
+              <span class="readout-label">中文类别</span>
+              <p id="result-class-name"></p>
+            </div>
+          </div>
+          <div id="confidence-block" class="confidence-block" data-level="high">
+            <div class="confidence-head">
+              <span class="readout-label"><span class="confidence-light" aria-hidden="true"></span>置信度</span>
+              <span id="result-confidence" class="confidence-value"></span>
+            </div>
+            <div class="confidence" aria-hidden="true"><span id="confidence-fill"></span></div>
+            <div class="confidence-scale" aria-hidden="true">
+              <span>0%</span><span>50%</span><span>100%</span>
+            </div>
+            <p class="confidence-legend" aria-hidden="true">
+              <span data-level="low">低 &lt;60%</span>
+              <span data-level="mid">中 60–85%</span>
+              <span data-level="high">高 ≥85%</span>
+            </p>
+          </div>
           <h3>本次运行</h3>
           <dl class="meta-grid">
             <div class="wide"><dt>run_id</dt><dd id="result-run-id" class="wrap"></dd></div>
@@ -73,6 +126,14 @@
             <div><dt>验证 Accuracy</dt><dd id="result-accuracy"></dd></div>
             <div><dt>验证 Macro-F1</dt><dd id="result-f1"></dd></div>
           </dl>
+          <div class="result-actions">
+            <button id="repredict-button" type="button" class="secondary repredict-button">
+              <svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true" focusable="false">
+                <path d="M1 1l10 6-10 6z" fill="currentColor"/>
+              </svg>
+              重新预测
+            </button>
+          </div>
         </div>
       </div>
     </section>
