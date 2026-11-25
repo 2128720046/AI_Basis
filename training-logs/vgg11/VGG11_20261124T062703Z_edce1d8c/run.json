@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": "VGG11_20261124T062703Z_edce1d8c",
+  "experiment_id": "VGG11",
+  "kind": "formal",
+  "owner": "local",
+  "status": "completed",
+  "created_at_utc": "2026-11-24T06:27:26+00:00",
+  "started_at_utc": "2026-11-24T06:27:26+00:00",
+  "finished_at_utc": "2026-11-24T06:36:18+00:00",
+  "parent_run_id": null,
+  "error": null
+}
