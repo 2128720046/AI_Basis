@@ -1,7 +1,8 @@
 """本地单图预测 Web 面板：FastAPI 同源托管原生页面，只读已完成运行。
 
-启动（仓库根目录，可重复传入 --run）：
-    python apps/web/app.py --run outputs/runs/vgg11/<run_id>
+启动（仓库根目录）：
+    python apps/web/app.py                                    # 默认登记两种模型最新的 best.pdparams
+    python apps/web/app.py --run outputs/runs/vgg11/<run_id>  # 显式登记，可重复传入
 """
 from __future__ import annotations
 
@@ -22,10 +23,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 
-from traffic_sign.config import ContractError
+from traffic_sign.config import ContractError, read_json
 from traffic_sign.inference import RunArtifacts, inspect_run, load_run, predict_image
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+SUPPORTED_MODELS = ("resnet18", "vgg11")
 ACCEPT = ("image/png", "image/jpeg")
 ALLOWED_FORMATS = {"PNG", "JPEG"}
 MAX_BYTES = 10 * 1024 * 1024
@@ -196,10 +198,43 @@ def create_app(run_dirs, *, runs_root=None, max_bytes: int = MAX_BYTES,
     return app
 
 
+def _finished_at(run_dir: Path) -> str:
+    try:
+        run = read_json(run_dir / "run.json")
+    except ContractError:
+        return ""
+    if not isinstance(run, dict):
+        return ""
+    return str(run.get("finished_at_utc") or run.get("created_at_utc") or "")
+
+
+def discover_best_runs(runs_root: Path) -> list[Path]:
+    """未传 --run 时，为每种模型挑选最新的、校验通过的 best.pdparams 运行。"""
+    runs_root = Path(runs_root).resolve()
+    selected = []
+    for model_name in SUPPORTED_MODELS:
+        candidates = sorted(
+            (checkpoint.parent.parent
+             for checkpoint in (runs_root / model_name).glob("*/checkpoints/best.pdparams")),
+            key=lambda run_dir: (_finished_at(run_dir), run_dir.name), reverse=True)
+        for run_dir in candidates:
+            try:
+                inspect_run(run_dir)
+            except (ContractError, OSError):
+                continue
+            selected.append(run_dir)
+            break
+        else:
+            raise ContractError(
+                f"未找到 {model_name} 可用的 best.pdparams，请检查 outputs/runs 或显式传入 --run")
+    return selected
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="本地单图预测 Web 面板")
-    parser.add_argument("--run", action="append", required=True,
-                        help="已完成运行目录（outputs/runs/<model>/<run_id>），可重复传入")
+    parser.add_argument("--run", action="append",
+                        help="已完成运行目录（outputs/runs/<model>/<run_id>），可重复传入；"
+                             "省略时默认登记两种模型各自最新的 best.pdparams")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--device", default="cpu", help="推理设备，默认 cpu")
@@ -207,7 +242,8 @@ def main(argv=None) -> int:
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     try:
-        app = create_app(args.run, loader=lambda path: load_run(path, device=args.device))
+        run_dirs = args.run or discover_best_runs(ROOT / "outputs/runs")
+        app = create_app(run_dirs, loader=lambda path: load_run(path, device=args.device))
     except (ContractError, OSError) as exc:
         print(f"错误：{exc}", file=sys.stderr)
         return 2

@@ -21,7 +21,7 @@ python -m venv .venv
 
 训练、配置检查、恢复和曲线查看统一见 [训练指南](docs/TRAINING.md#当前训练入口与产物位置)。实际参数由本次配置和运行快照确定；固定的是数据隔离和可追溯要求，不是整套超参。6000 张的历史结果归档为“测试训练”。
 
-本地单图预测 Web 面板：`python apps/web/app.py --run outputs/runs/<model>/<run_id>`；重复传入 `--run` 可登记多个运行，接口与页面约定见 [应用索引](apps/README.md)。
+本地单图预测 Web 面板：`python apps/web/app.py` 默认登记 resnet18、vgg11 各自最新的 best.pdparams；也可用 `--run outputs/runs/<model>/<run_id>` 显式登记，重复传入可登记多个运行。接口与页面约定见 [应用索引](apps/README.md)。
 
 源码入口见 [脚本索引](scripts/README.md)，产物位置见 [产物索引](outputs/README.md)。原始图片放 `data/`，标签及固定划分放 `metadata/`。管理工具只准备或汇总运行，不代表真实训练已完成。
 

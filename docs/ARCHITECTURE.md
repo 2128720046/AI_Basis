@@ -40,7 +40,7 @@ tests/
 └── test_web.py            # API 合同、上传边界和静态资源检查
 ```
 
-启动方式为 `python apps/web/app.py --run <已完成运行目录>`；重复传入 `--run` 可登记多个运行。默认只监听 `127.0.0.1`，每个运行目录须指向正式 `outputs/runs/<model>/<run_id>/`，且状态为 completed、配置与 best 权重校验通过。服务端将运行目录映射为不可变的 `run_id` 白名单；前端不能提交任意文件系统路径。模型实例的加载与复用封装在 `traffic_sign.inference`，Web 层不直接调用 Paddle、不复制预处理或标签映射。首版按单机单用户、单 Uvicorn worker 设计，推理串行执行，不引入任务队列。
+启动方式为 `python apps/web/app.py`，不传 `--run` 时自动登记 resnet18、vgg11 各自最新的 best.pdparams 运行；也可用 `--run <已完成运行目录>` 显式登记，重复传入 `--run` 可登记多个运行。默认只监听 `127.0.0.1`，每个运行目录须指向正式 `outputs/runs/<model>/<run_id>/`，且状态为 completed、配置与 best 权重校验通过。服务端将运行目录映射为不可变的 `run_id` 白名单；前端不能提交任意文件系统路径。模型实例的加载与复用封装在 `traffic_sign.inference`，Web 层不直接调用 Paddle、不复制预处理或标签映射。首版按单机单用户、单 Uvicorn worker 设计，推理串行执行，不引入任务队列。
 
 ### 页面布局与交互
 
