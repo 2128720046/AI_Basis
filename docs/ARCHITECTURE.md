@@ -16,14 +16,14 @@
 | `models/` | 接口 `build_model(config)`；输入 `[N,3,H,W]`，输出 `[N,43]` logits；不在模型内做 softmax |
 | `training/` | 两模型共用训练循环、优化器创建、随机种子、日志及保存流程；配置是唯一运行参数来源 |
 | `evaluation/` | eval 模式、禁用梯度，使用同一标签顺序和确定性预处理；指标定义见训练规范 |
-| `inference/` | 计划接口 `predict_image(image, checkpoint)`；输出 `class_id`、`class_name`、`confidence`；按 checkpoint 关联的标签及预处理还原 |
+| `inference/` | 接口 `predict_image(image, checkpoint)`；输出 `class_id`、`class_name`、`confidence`；按 checkpoint 关联的标签及预处理还原，加载前校验运行快照哈希与 best 权重 |
 | `apps/web/` | 负责上传、展示与友好错误提示；不重复模型、预处理及指标逻辑 |
 
-模型、数据加载、训练和评估已统一使用 PaddlePaddle；单图预测函数和 Web 仍待实现。模型结构分别放在 models/resnet.py、models/vgg.py，启动入口分为 scripts/resnet/ 和 scripts/vgg/，两者复用 training 公共循环。正式产物按 outputs/runs/<model>/<run_id>/ 隔离，历史小样本测试训练归档于 outputs/测试训练/<model>/<run_id>/。
+模型、数据加载、训练、评估和单图预测已统一使用 PaddlePaddle；本地 Web 面板已实现，课程运行网址仍未部署。模型结构分别放在 models/resnet.py、models/vgg.py，启动入口分为 scripts/resnet/ 和 scripts/vgg/，两者复用 training 公共循环。正式产物按 outputs/runs/<model>/<run_id>/ 隔离，历史小样本测试训练归档于 outputs/测试训练/<model>/<run_id>/。
 
 ## Web 面板前端实现方案
 
-本节是 Web 面板的实现约定，当前仅完成设计，不代表页面、接口或课程网址已可用。首版只覆盖本地单图预测，不提供训练启动、参数修改、文件路径浏览或实验调度。
+本节是 Web 面板的实现约定；本地页面与接口已按此实现并通过检查，课程运行网址仍需另行确认。首版只覆盖本地单图预测，不提供训练启动、参数修改、文件路径浏览或实验调度。
 
 ### 技术选型与目录
 
@@ -40,7 +40,7 @@ tests/
 └── test_web.py            # API 合同、上传边界和静态资源检查
 ```
 
-实现后通过 `python apps/web/app.py --run <已完成运行目录>` 启动；重复传入 `--run` 可登记多个运行。默认只监听 `127.0.0.1`，每个运行目录须指向正式 `outputs/runs/<model>/<run_id>/`，且状态为 completed、配置与 best 权重校验通过。服务端将运行目录映射为不可变的 `run_id` 白名单；前端不能提交任意文件系统路径。模型实例的加载与复用封装在 `traffic_sign.inference`，Web 层不直接调用 Paddle、不复制预处理或标签映射。首版按单机单用户、单 Uvicorn worker 设计，推理串行执行，不引入任务队列。
+启动方式为 `python apps/web/app.py --run <已完成运行目录>`；重复传入 `--run` 可登记多个运行。默认只监听 `127.0.0.1`，每个运行目录须指向正式 `outputs/runs/<model>/<run_id>/`，且状态为 completed、配置与 best 权重校验通过。服务端将运行目录映射为不可变的 `run_id` 白名单；前端不能提交任意文件系统路径。模型实例的加载与复用封装在 `traffic_sign.inference`，Web 层不直接调用 Paddle、不复制预处理或标签映射。首版按单机单用户、单 Uvicorn worker 设计，推理串行执行，不引入任务队列。
 
 ### 页面布局与交互
 
@@ -102,6 +102,6 @@ VGG11 保留卷积主体；初始分类头约定为自适应池化 `1×1` → Fl
 
 ## 当前可执行入口
 
-`scripts/manage.py` 是管理工具入口，调用 `traffic_sign.config`、`traffic_sign.data.manifests` 和 `traffic_sign.run_management`。训练入口见 [脚本索引](../scripts/README.md)，评估入口为 traffic_sign.evaluation.evaluate；单图预测入口待实现。数据加载实际返回 (image, label, sample_id) 元组。
+`scripts/manage.py` 是管理工具入口，调用 `traffic_sign.config`、`traffic_sign.data.manifests` 和 `traffic_sign.run_management`。训练入口见 [脚本索引](../scripts/README.md)，评估入口为 traffic_sign.evaluation.evaluate，单图预测入口为 `python -m traffic_sign.inference --run <运行目录> --image <图片>`。数据加载实际返回 (image, label, sample_id) 元组。
 
 阶段配置经 runtime.py 校验并保存选中输入快照；checkpoints.py 管理原子完整断点及哈希，train.py 执行保存/恢复和绘制曲线。数据加载使用按轮次确定排列的 BatchSampler、按样本确定增强种子，训练器按步重建 Paddle 随机种子，协议为 per_step_seed_v1。恢复新建子运行并保留父链，训练模型实现不处理日志或断点。详见训练规范。

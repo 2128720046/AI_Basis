@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>交通标志识别 · 本地单图预测</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div>
+        <p class="eyebrow">GTSRB · 43 类</p>
+        <h1>交通标志识别</h1>
+      </div>
+      <p class="header-note">本地单图预测 · 离线加载已登记的运行权重，不上传外部服务</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="input-title">
+      <h2 id="input-title">选择运行与图片</h2>
+
+      <div class="field">
+        <label for="run-select">运行</label>
+        <select id="run-select" disabled>
+          <option>正在加载运行列表…</option>
+        </select>
+        <p class="hint">运行由启动参数登记；选项显示模型、run_id 与最佳轮次。</p>
+      </div>
+
+      <div class="field">
+        <label id="dropzone" class="dropzone" for="file-input" tabindex="0"
+               role="button" aria-controls="file-input" aria-describedby="upload-hint">
+          <input id="file-input" class="visually-hidden" type="file"
+                 accept="image/png,image/jpeg" tabindex="-1" disabled>
+          <span class="dropzone-title">点击选择或拖放图片</span>
+          <span id="upload-hint" class="dropzone-hint">支持 PNG / JPEG，单个文件最大 10 MiB</span>
+        </label>
+        <p id="file-meta" class="file-meta" hidden></p>
+      </div>
+
+      <figure id="preview-wrap" class="preview" hidden>
+        <img id="preview" alt="已选图片预览">
+        <figcaption>原图预览</figcaption>
+      </figure>
+
+      <div class="actions">
+        <button id="predict-button" type="button" disabled>开始预测</button>
+        <button id="reset-button" type="button" class="secondary" disabled>重置</button>
+      </div>
+
+      <p id="alert" class="alert" role="alert" aria-live="assertive" hidden></p>
+    </section>
+
+    <section class="panel" aria-labelledby="result-title">
+      <h2 id="result-title">预测结果</h2>
+      <div id="result" class="result" aria-live="polite" aria-busy="false">
+        <p id="result-empty" class="empty">选择运行和图片后开始预测。</p>
+        <div id="result-success" hidden>
+          <p class="result-status">预测成功</p>
+          <dl class="result-grid">
+            <div><dt>类别 ID</dt><dd id="result-class-id"></dd></div>
+            <div><dt>中文类别</dt><dd id="result-class-name"></dd></div>
+            <div><dt>置信度</dt><dd id="result-confidence"></dd></div>
+          </dl>
+          <div class="confidence" aria-hidden="true"><span id="confidence-fill"></span></div>
+          <h3>本次运行</h3>
+          <dl class="meta-grid">
+            <div class="wide"><dt>run_id</dt><dd id="result-run-id" class="wrap"></dd></div>
+            <div><dt>模型</dt><dd id="result-model"></dd></div>
+            <div><dt>最佳轮次</dt><dd id="result-epoch"></dd></div>
+            <div><dt>验证 Accuracy</dt><dd id="result-accuracy"></dd></div>
+            <div><dt>验证 Macro-F1</dt><dd id="result-f1"></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>本页面只做本地单图预测；“置信度”是模型对本次图片的类别概率，不表示验证集准确率。</p>
+  </footer>
+
+  <noscript><p class="noscript">需要启用 JavaScript 才能使用预测功能。</p></noscript>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

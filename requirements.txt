@@ -3,3 +3,8 @@ paddlepaddle==3.3.1
 numpy==2.5.5
 pillow==13.0.0
 matplotlib==3.11.2
+# Web 面板；httpx 仅供 FastAPI TestClient 合同测试使用。
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+httpx==0.28.1

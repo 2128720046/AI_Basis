@@ -8,7 +8,7 @@
 | `models/` | Paddle 模型工厂；resnet.py 与 vgg.py 分别维护结构 |
 | `training/` | Paddle 公共训练循环、全量训练、断点恢复、曲线、状态与日志 |
 | `evaluation/` | Paddle 权重重载、验证/测试指标和逐类导出 |
-| `inference/` | 单图预测服务待实现 |
+| `inference/` | 运行快照校验、共享单图预测与命令行入口 |
 
 使用 [脚本入口](../../scripts/README.md) 分别训练两个模型；权重和日志按 [产物目录](../../outputs/README.md) 隔离。运行时使用 PaddlePaddle；旧框架权重不兼容，需重新训练。CPU 批次断点恢复、配置覆盖及自动训练曲线已接入，使用范围和操作见训练规范。
 
