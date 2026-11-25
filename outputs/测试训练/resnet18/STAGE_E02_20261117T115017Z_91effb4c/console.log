@@ -1,0 +1,305 @@
+正在核验训练与验证图片，完成后开始计算。
+图片核验 train.csv: 2000/6000
+图片核验 train.csv: 4000/6000
+图片核验 train.csv: 6000/6000
+图片核验 val.csv: 2000/7830
+图片核验 val.csv: 4000/7830
+图片核验 val.csv: 6000/7830
+图片核验 val.csv: 7830/7830
+run=STAGE_E02_20261117T115017Z_91effb4c model=resnet18 framework=PaddlePaddle device=cpu threads=8 params=11208171
+train=6000 val=7830 epochs=10
+已保存断点: epoch=1 batch=0 step=0
+D:\Github\AI_Basis\.venv\Lib\site-packages\paddle\nn\layer\norm.py:885: UserWarning: When training, we now always track global mean and variance.
+  warnings.warn(
+epoch 1 batch 10/188 global_step=10 loss=3.9982 acc=0.0875
+epoch 1 batch 20/188 global_step=20 loss=3.5893 acc=0.1359
+epoch 1 batch 30/188 global_step=30 loss=3.3158 acc=0.1708
+epoch 1 batch 40/188 global_step=40 loss=3.1323 acc=0.2047
+epoch 1 batch 50/188 global_step=50 loss=2.9273 acc=0.2506
+已保存断点: epoch=1 batch=50 step=50
+epoch 1 batch 60/188 global_step=60 loss=2.7212 acc=0.2932
+epoch 1 batch 70/188 global_step=70 loss=2.5832 acc=0.3210
+epoch 1 batch 80/188 global_step=80 loss=2.4386 acc=0.3531
+epoch 1 batch 90/188 global_step=90 loss=2.2910 acc=0.3875
+epoch 1 batch 100/188 global_step=100 loss=2.1613 acc=0.4169
+已保存断点: epoch=1 batch=100 step=100
+epoch 1 batch 110/188 global_step=110 loss=2.0502 acc=0.4429
+epoch 1 batch 120/188 global_step=120 loss=1.9404 acc=0.4706
+epoch 1 batch 130/188 global_step=130 loss=1.8452 acc=0.4959
+epoch 1 batch 140/188 global_step=140 loss=1.7564 acc=0.5199
+epoch 1 batch 150/188 global_step=150 loss=1.6874 acc=0.5394
+已保存断点: epoch=1 batch=150 step=150
+epoch 1 batch 160/188 global_step=160 loss=1.6155 acc=0.5584
+epoch 1 batch 170/188 global_step=170 loss=1.5554 acc=0.5733
+epoch 1 batch 180/188 global_step=180 loss=1.4936 acc=0.5894
+epoch 1 batch 188/188 global_step=188 loss=1.4497 acc=0.6012
+已保存断点: epoch=1 batch=188 step=188
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=2 batch=0 step=188
+epoch 1/10 train_loss=1.4497 train_acc=0.6012 val_loss=0.6963 val_acc=0.8125 val_f1=0.6798 train_s=383.7 val_s=154.2
+D:\Github\AI_Basis\.venv\Lib\site-packages\paddle\nn\layer\norm.py:885: UserWarning: When training, we now always track global mean and variance.
+  warnings.warn(
+epoch 2 batch 10/188 global_step=198 loss=0.3756 acc=0.9000
+epoch 2 batch 20/188 global_step=208 loss=0.3969 acc=0.8875
+epoch 2 batch 30/188 global_step=218 loss=0.3820 acc=0.8896
+epoch 2 batch 40/188 global_step=228 loss=0.3648 acc=0.8953
+epoch 2 batch 50/188 global_step=238 loss=0.3440 acc=0.8988
+已保存断点: epoch=2 batch=50 step=238
+epoch 2 batch 60/188 global_step=248 loss=0.3431 acc=0.8974
+epoch 2 batch 70/188 global_step=258 loss=0.3278 acc=0.9013
+epoch 2 batch 80/188 global_step=268 loss=0.3231 acc=0.9027
+epoch 2 batch 90/188 global_step=278 loss=0.3123 acc=0.9052
+epoch 2 batch 100/188 global_step=288 loss=0.3078 acc=0.9075
+已保存断点: epoch=2 batch=100 step=288
+epoch 2 batch 110/188 global_step=298 loss=0.3049 acc=0.9080
+epoch 2 batch 120/188 global_step=308 loss=0.2988 acc=0.9099
+epoch 2 batch 130/188 global_step=318 loss=0.2922 acc=0.9111
+epoch 2 batch 140/188 global_step=328 loss=0.2825 acc=0.9150
+epoch 2 batch 150/188 global_step=338 loss=0.2784 acc=0.9163
+已保存断点: epoch=2 batch=150 step=338
+epoch 2 batch 160/188 global_step=348 loss=0.2714 acc=0.9174
+epoch 2 batch 170/188 global_step=358 loss=0.2662 acc=0.9184
+epoch 2 batch 180/188 global_step=368 loss=0.2629 acc=0.9186
+epoch 2 batch 188/188 global_step=376 loss=0.2599 acc=0.9198
+已保存断点: epoch=2 batch=188 step=376
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=3 batch=0 step=376
+epoch 2/10 train_loss=0.2599 train_acc=0.9198 val_loss=0.5144 val_acc=0.8492 val_f1=0.7708 train_s=382.2 val_s=157.7
+epoch 3 batch 10/188 global_step=386 loss=0.1642 acc=0.9531
+epoch 3 batch 20/188 global_step=396 loss=0.1628 acc=0.9500
+epoch 3 batch 30/188 global_step=406 loss=0.1431 acc=0.9552
+epoch 3 batch 40/188 global_step=416 loss=0.1375 acc=0.9578
+epoch 3 batch 50/188 global_step=426 loss=0.1294 acc=0.9606
+已保存断点: epoch=3 batch=50 step=426
+epoch 3 batch 60/188 global_step=436 loss=0.1221 acc=0.9630
+epoch 3 batch 70/188 global_step=446 loss=0.1167 acc=0.9647
+epoch 3 batch 80/188 global_step=456 loss=0.1256 acc=0.9617
+epoch 3 batch 90/188 global_step=466 loss=0.1268 acc=0.9618
+epoch 3 batch 100/188 global_step=476 loss=0.1311 acc=0.9606
+已保存断点: epoch=3 batch=100 step=476
+epoch 3 batch 110/188 global_step=486 loss=0.1312 acc=0.9602
+epoch 3 batch 120/188 global_step=496 loss=0.1296 acc=0.9599
+epoch 3 batch 130/188 global_step=506 loss=0.1305 acc=0.9603
+epoch 3 batch 140/188 global_step=516 loss=0.1309 acc=0.9607
+epoch 3 batch 150/188 global_step=526 loss=0.1313 acc=0.9600
+已保存断点: epoch=3 batch=150 step=526
+epoch 3 batch 160/188 global_step=536 loss=0.1291 acc=0.9605
+epoch 3 batch 170/188 global_step=546 loss=0.1256 acc=0.9618
+epoch 3 batch 180/188 global_step=556 loss=0.1252 acc=0.9622
+epoch 3 batch 188/188 global_step=564 loss=0.1241 acc=0.9628
+已保存断点: epoch=3 batch=188 step=564
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=4 batch=0 step=564
+epoch 3/10 train_loss=0.1241 train_acc=0.9628 val_loss=0.2836 val_acc=0.9180 val_f1=0.8885 train_s=399.0 val_s=169.7
+epoch 4 batch 10/188 global_step=574 loss=0.0537 acc=0.9875
+epoch 4 batch 20/188 global_step=584 loss=0.0627 acc=0.9812
+epoch 4 batch 30/188 global_step=594 loss=0.0576 acc=0.9823
+epoch 4 batch 40/188 global_step=604 loss=0.0587 acc=0.9836
+epoch 4 batch 50/188 global_step=614 loss=0.0534 acc=0.9856
+已保存断点: epoch=4 batch=50 step=614
+epoch 4 batch 60/188 global_step=624 loss=0.0504 acc=0.9865
+epoch 4 batch 70/188 global_step=634 loss=0.0506 acc=0.9871
+epoch 4 batch 80/188 global_step=644 loss=0.0470 acc=0.9883
+epoch 4 batch 90/188 global_step=654 loss=0.0470 acc=0.9875
+epoch 4 batch 100/188 global_step=664 loss=0.0480 acc=0.9872
+已保存断点: epoch=4 batch=100 step=664
+epoch 4 batch 110/188 global_step=674 loss=0.0473 acc=0.9869
+epoch 4 batch 120/188 global_step=684 loss=0.0459 acc=0.9870
+epoch 4 batch 130/188 global_step=694 loss=0.0456 acc=0.9868
+epoch 4 batch 140/188 global_step=704 loss=0.0474 acc=0.9864
+epoch 4 batch 150/188 global_step=714 loss=0.0466 acc=0.9865
+已保存断点: epoch=4 batch=150 step=714
+epoch 4 batch 160/188 global_step=724 loss=0.0454 acc=0.9869
+epoch 4 batch 170/188 global_step=734 loss=0.0475 acc=0.9864
+epoch 4 batch 180/188 global_step=744 loss=0.0478 acc=0.9863
+epoch 4 batch 188/188 global_step=752 loss=0.0478 acc=0.9863
+已保存断点: epoch=4 batch=188 step=752
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=5 batch=0 step=752
+epoch 4/10 train_loss=0.0478 train_acc=0.9863 val_loss=0.3607 val_acc=0.9022 val_f1=0.8439 train_s=397.8 val_s=174.7
+epoch 5 batch 10/188 global_step=762 loss=0.0402 acc=0.9906
+epoch 5 batch 20/188 global_step=772 loss=0.0473 acc=0.9875
+epoch 5 batch 30/188 global_step=782 loss=0.0475 acc=0.9865
+epoch 5 batch 40/188 global_step=792 loss=0.0490 acc=0.9867
+epoch 5 batch 50/188 global_step=802 loss=0.0464 acc=0.9875
+已保存断点: epoch=5 batch=50 step=802
+epoch 5 batch 60/188 global_step=812 loss=0.0451 acc=0.9870
+epoch 5 batch 70/188 global_step=822 loss=0.0433 acc=0.9875
+epoch 5 batch 80/188 global_step=832 loss=0.0473 acc=0.9867
+epoch 5 batch 90/188 global_step=842 loss=0.0502 acc=0.9865
+epoch 5 batch 100/188 global_step=852 loss=0.0485 acc=0.9875
+已保存断点: epoch=5 batch=100 step=852
+epoch 5 batch 110/188 global_step=862 loss=0.0476 acc=0.9872
+epoch 5 batch 120/188 global_step=872 loss=0.0492 acc=0.9872
+epoch 5 batch 130/188 global_step=882 loss=0.0484 acc=0.9870
+epoch 5 batch 140/188 global_step=892 loss=0.0514 acc=0.9864
+epoch 5 batch 150/188 global_step=902 loss=0.0531 acc=0.9850
+已保存断点: epoch=5 batch=150 step=902
+epoch 5 batch 160/188 global_step=912 loss=0.0584 acc=0.9828
+epoch 5 batch 170/188 global_step=922 loss=0.0596 acc=0.9824
+epoch 5 batch 180/188 global_step=932 loss=0.0601 acc=0.9823
+epoch 5 batch 188/188 global_step=940 loss=0.0613 acc=0.9820
+已保存断点: epoch=5 batch=188 step=940
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=6 batch=0 step=940
+epoch 5/10 train_loss=0.0613 train_acc=0.9820 val_loss=0.3313 val_acc=0.9107 val_f1=0.8691 train_s=381.4 val_s=190.3
+epoch 6 batch 10/188 global_step=950 loss=0.0688 acc=0.9844
+epoch 6 batch 20/188 global_step=960 loss=0.0703 acc=0.9844
+epoch 6 batch 30/188 global_step=970 loss=0.0641 acc=0.9854
+epoch 6 batch 40/188 global_step=980 loss=0.0717 acc=0.9820
+epoch 6 batch 50/188 global_step=990 loss=0.0716 acc=0.9806
+已保存断点: epoch=6 batch=50 step=990
+epoch 6 batch 60/188 global_step=1000 loss=0.0821 acc=0.9766
+epoch 6 batch 70/188 global_step=1010 loss=0.0964 acc=0.9728
+epoch 6 batch 80/188 global_step=1020 loss=0.1030 acc=0.9707
+epoch 6 batch 90/188 global_step=1030 loss=0.1083 acc=0.9691
+epoch 6 batch 100/188 global_step=1040 loss=0.1051 acc=0.9697
+已保存断点: epoch=6 batch=100 step=1040
+epoch 6 batch 110/188 global_step=1050 loss=0.1025 acc=0.9699
+epoch 6 batch 120/188 global_step=1060 loss=0.1032 acc=0.9698
+epoch 6 batch 130/188 global_step=1070 loss=0.1012 acc=0.9704
+epoch 6 batch 140/188 global_step=1080 loss=0.0978 acc=0.9719
+epoch 6 batch 150/188 global_step=1090 loss=0.0950 acc=0.9727
+已保存断点: epoch=6 batch=150 step=1090
+epoch 6 batch 160/188 global_step=1100 loss=0.0928 acc=0.9736
+epoch 6 batch 170/188 global_step=1110 loss=0.0894 acc=0.9746
+epoch 6 batch 180/188 global_step=1120 loss=0.0886 acc=0.9752
+epoch 6 batch 188/188 global_step=1128 loss=0.0862 acc=0.9757
+已保存断点: epoch=6 batch=188 step=1128
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=7 batch=0 step=1128
+epoch 6/10 train_loss=0.0862 train_acc=0.9757 val_loss=0.2490 val_acc=0.9271 val_f1=0.8820 train_s=379.0 val_s=152.8
+epoch 7 batch 10/188 global_step=1138 loss=0.0328 acc=0.9906
+epoch 7 batch 20/188 global_step=1148 loss=0.0263 acc=0.9938
+epoch 7 batch 30/188 global_step=1158 loss=0.0322 acc=0.9927
+epoch 7 batch 40/188 global_step=1168 loss=0.0354 acc=0.9906
+epoch 7 batch 50/188 global_step=1178 loss=0.0390 acc=0.9894
+已保存断点: epoch=7 batch=50 step=1178
+epoch 7 batch 60/188 global_step=1188 loss=0.0364 acc=0.9896
+epoch 7 batch 70/188 global_step=1198 loss=0.0356 acc=0.9902
+epoch 7 batch 80/188 global_step=1208 loss=0.0370 acc=0.9891
+epoch 7 batch 90/188 global_step=1218 loss=0.0407 acc=0.9875
+epoch 7 batch 100/188 global_step=1228 loss=0.0404 acc=0.9875
+已保存断点: epoch=7 batch=100 step=1228
+epoch 7 batch 110/188 global_step=1238 loss=0.0396 acc=0.9878
+epoch 7 batch 120/188 global_step=1248 loss=0.0404 acc=0.9875
+epoch 7 batch 130/188 global_step=1258 loss=0.0454 acc=0.9863
+epoch 7 batch 140/188 global_step=1268 loss=0.0447 acc=0.9864
+epoch 7 batch 150/188 global_step=1278 loss=0.0432 acc=0.9871
+已保存断点: epoch=7 batch=150 step=1278
+epoch 7 batch 160/188 global_step=1288 loss=0.0440 acc=0.9867
+epoch 7 batch 170/188 global_step=1298 loss=0.0466 acc=0.9860
+epoch 7 batch 180/188 global_step=1308 loss=0.0497 acc=0.9852
+epoch 7 batch 188/188 global_step=1316 loss=0.0520 acc=0.9845
+已保存断点: epoch=7 batch=188 step=1316
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=8 batch=0 step=1316
+epoch 7/10 train_loss=0.0520 train_acc=0.9845 val_loss=0.4292 val_acc=0.8866 val_f1=0.8504 train_s=375.9 val_s=157.2
+epoch 8 batch 10/188 global_step=1326 loss=0.0535 acc=0.9844
+epoch 8 batch 20/188 global_step=1336 loss=0.0597 acc=0.9812
+epoch 8 batch 30/188 global_step=1346 loss=0.0557 acc=0.9823
+epoch 8 batch 40/188 global_step=1356 loss=0.0491 acc=0.9859
+epoch 8 batch 50/188 global_step=1366 loss=0.0502 acc=0.9862
+已保存断点: epoch=8 batch=50 step=1366
+epoch 8 batch 60/188 global_step=1376 loss=0.0459 acc=0.9875
+epoch 8 batch 70/188 global_step=1386 loss=0.0454 acc=0.9884
+epoch 8 batch 80/188 global_step=1396 loss=0.0412 acc=0.9898
+epoch 8 batch 90/188 global_step=1406 loss=0.0396 acc=0.9903
+epoch 8 batch 100/188 global_step=1416 loss=0.0370 acc=0.9909
+已保存断点: epoch=8 batch=100 step=1416
+epoch 8 batch 110/188 global_step=1426 loss=0.0361 acc=0.9909
+epoch 8 batch 120/188 global_step=1436 loss=0.0363 acc=0.9914
+epoch 8 batch 130/188 global_step=1446 loss=0.0390 acc=0.9906
+epoch 8 batch 140/188 global_step=1456 loss=0.0380 acc=0.9906
+epoch 8 batch 150/188 global_step=1466 loss=0.0403 acc=0.9890
+已保存断点: epoch=8 batch=150 step=1466
+epoch 8 batch 160/188 global_step=1476 loss=0.0426 acc=0.9887
+epoch 8 batch 170/188 global_step=1486 loss=0.0448 acc=0.9881
+epoch 8 batch 180/188 global_step=1496 loss=0.0455 acc=0.9878
+epoch 8 batch 188/188 global_step=1504 loss=0.0458 acc=0.9875
+已保存断点: epoch=8 batch=188 step=1504
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=9 batch=0 step=1504
+epoch 8/10 train_loss=0.0458 train_acc=0.9875 val_loss=0.3725 val_acc=0.8982 val_f1=0.8473 train_s=377.0 val_s=160.3
+epoch 9 batch 10/188 global_step=1514 loss=0.0537 acc=0.9844
+epoch 9 batch 20/188 global_step=1524 loss=0.0512 acc=0.9859
+epoch 9 batch 30/188 global_step=1534 loss=0.0423 acc=0.9885
+epoch 9 batch 40/188 global_step=1544 loss=0.0405 acc=0.9891
+epoch 9 batch 50/188 global_step=1554 loss=0.0345 acc=0.9906
+已保存断点: epoch=9 batch=50 step=1554
+epoch 9 batch 60/188 global_step=1564 loss=0.0316 acc=0.9906
+epoch 9 batch 70/188 global_step=1574 loss=0.0303 acc=0.9906
+epoch 9 batch 80/188 global_step=1584 loss=0.0281 acc=0.9918
+epoch 9 batch 90/188 global_step=1594 loss=0.0260 acc=0.9927
+epoch 9 batch 100/188 global_step=1604 loss=0.0256 acc=0.9928
+已保存断点: epoch=9 batch=100 step=1604
+epoch 9 batch 110/188 global_step=1614 loss=0.0242 acc=0.9935
+epoch 9 batch 120/188 global_step=1624 loss=0.0237 acc=0.9935
+epoch 9 batch 130/188 global_step=1634 loss=0.0256 acc=0.9930
+epoch 9 batch 140/188 global_step=1644 loss=0.0297 acc=0.9922
+epoch 9 batch 150/188 global_step=1654 loss=0.0303 acc=0.9923
+已保存断点: epoch=9 batch=150 step=1654
+epoch 9 batch 160/188 global_step=1664 loss=0.0292 acc=0.9926
+epoch 9 batch 170/188 global_step=1674 loss=0.0280 acc=0.9930
+epoch 9 batch 180/188 global_step=1684 loss=0.0273 acc=0.9932
+epoch 9 batch 188/188 global_step=1692 loss=0.0268 acc=0.9932
+已保存断点: epoch=9 batch=188 step=1692
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=10 batch=0 step=1692
+epoch 9/10 train_loss=0.0268 train_acc=0.9932 val_loss=0.2277 val_acc=0.9450 val_f1=0.9200 train_s=385.7 val_s=157.9
+epoch 10 batch 10/188 global_step=1702 loss=0.0027 acc=1.0000
+epoch 10 batch 20/188 global_step=1712 loss=0.0087 acc=0.9984
+epoch 10 batch 30/188 global_step=1722 loss=0.0122 acc=0.9969
+epoch 10 batch 40/188 global_step=1732 loss=0.0167 acc=0.9945
+epoch 10 batch 50/188 global_step=1742 loss=0.0192 acc=0.9950
+已保存断点: epoch=10 batch=50 step=1742
+epoch 10 batch 60/188 global_step=1752 loss=0.0193 acc=0.9943
+epoch 10 batch 70/188 global_step=1762 loss=0.0189 acc=0.9942
+epoch 10 batch 80/188 global_step=1772 loss=0.0205 acc=0.9941
+epoch 10 batch 90/188 global_step=1782 loss=0.0195 acc=0.9941
+epoch 10 batch 100/188 global_step=1792 loss=0.0212 acc=0.9934
+已保存断点: epoch=10 batch=100 step=1792
+epoch 10 batch 110/188 global_step=1802 loss=0.0212 acc=0.9935
+epoch 10 batch 120/188 global_step=1812 loss=0.0210 acc=0.9930
+epoch 10 batch 130/188 global_step=1822 loss=0.0236 acc=0.9921
+epoch 10 batch 140/188 global_step=1832 loss=0.0261 acc=0.9917
+epoch 10 batch 150/188 global_step=1842 loss=0.0286 acc=0.9908
+已保存断点: epoch=10 batch=150 step=1842
+epoch 10 batch 160/188 global_step=1852 loss=0.0316 acc=0.9902
+epoch 10 batch 170/188 global_step=1862 loss=0.0377 acc=0.9886
+epoch 10 batch 180/188 global_step=1872 loss=0.0387 acc=0.9878
+epoch 10 batch 188/188 global_step=1880 loss=0.0402 acc=0.9872
+已保存断点: epoch=10 batch=188 step=1880
+validation batch 50/245
+validation batch 100/245
+validation batch 150/245
+validation batch 200/245
+已保存断点: epoch=11 batch=0 step=1880
+epoch 10/10 train_loss=0.0402 train_acc=0.9872 val_loss=0.3315 val_acc=0.9096 val_f1=0.8666 train_s=384.3 val_s=158.2

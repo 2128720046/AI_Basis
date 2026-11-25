@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": "STAGE_E02_20261117T115017Z_91effb4c",
+  "experiment_id": "E02",
+  "kind": "stage",
+  "owner": "HCJ",
+  "status": "completed",
+  "created_at_utc": "2026-11-17T11:50:19+00:00",
+  "started_at_utc": "2026-11-17T11:50:19+00:00",
+  "finished_at_utc": "2026-11-17T13:24:24+00:00",
+  "parent_run_id": null,
+  "error": null
+}

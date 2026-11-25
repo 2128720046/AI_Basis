@@ -356,7 +356,7 @@ def main(expected_model=None):
     if expected_model is None:
         parser.add_argument("--model", choices=("resnet18", "vgg11"))
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--config", help="覆盖本次训练参数的 JSON 文件，不能改变数据集")
+    mode.add_argument("--config", help="覆盖本次支持的训练设置的 JSON 文件，不能改变数据集")
     mode.add_argument("--resume", help="从中断运行目录的最近完整检查点恢复")
     parser.add_argument("--resume-point", choices=("latest", "previous"), default="latest",
                         help="仅恢复时使用；最近断点损坏可显式选择上一份")

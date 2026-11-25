@@ -16,7 +16,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from traffic_sign.config import ContractError, load_config, read_json
+from traffic_sign.config import ContractError, SCHEMA, json_hash, load_config, read_json, validate_config
 from traffic_sign.data.manifests import COLUMNS, validate_inputs
 from traffic_sign.run_management import capture_source, file_hash, prepare_run, summarize_runs, write_json
 
@@ -79,6 +79,26 @@ class RepositoryContracts(unittest.TestCase):
                       {"runtime": {"output_root": "outputs/subset"}}):
             with self.subTest(patch=patch):
                 write_json(override, patch)
+                with self.assertRaises(ContractError):
+                    load_config(self.root, "resnet18", override)
+
+    def test_resnet_stem_pool_override_is_scoped_and_legacy_snapshot_is_immutable(self):
+        legacy = load_config(self.root, "resnet18")
+        self.assertEqual(legacy["model"].pop("resnet_stem_pool_stride"), 2)
+        digest = json_hash(legacy)
+        validate_config(legacy, SCHEMA, self.root)
+        self.assertEqual(json_hash(legacy), digest)
+
+        override = self.root / "override.json"
+        write_json(override, {"model": {"resnet_stem_pool_stride": 1}})
+        actual = load_config(self.root, "resnet18", override)
+        self.assertEqual(actual, {**legacy, "model": {**legacy["model"], "resnet_stem_pool_stride": 1}})
+        with self.assertRaises(ContractError):
+            load_config(self.root, "vgg11", override)
+        for model in ({"resnet_stem_pool_stride": 3}, {"resnet_stem_pool_stride": True},
+                      {"name": "vgg11"}, {"resnet_stem_pool_stride": 1, "pretrained": False}):
+            with self.subTest(model=model):
+                write_json(override, {"model": model})
                 with self.assertRaises(ContractError):
                     load_config(self.root, "resnet18", override)
 
