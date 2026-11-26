@@ -65,6 +65,14 @@ Thumbs.db
 !/outputs/runs/*/*/evaluation/val/confusion_matrix.csv
 !/outputs/runs/*/*/evaluation/val/confusion_matrix.png
 !/outputs/runs/*/*/evaluation/val/errors.csv
+!/outputs/runs/*/*/evaluation/test/
+/outputs/runs/*/*/evaluation/test/*
+!/outputs/runs/*/*/evaluation/test/metrics.json
+!/outputs/runs/*/*/evaluation/test/per_class.csv
+!/outputs/runs/*/*/evaluation/test/predictions.csv
+!/outputs/runs/*/*/evaluation/test/confusion_matrix.csv
+!/outputs/runs/*/*/evaluation/test/confusion_matrix.png
+!/outputs/runs/*/*/evaluation/test/errors.csv
 !/outputs/测试训练/
 /outputs/测试训练/*
 !/outputs/测试训练/*/

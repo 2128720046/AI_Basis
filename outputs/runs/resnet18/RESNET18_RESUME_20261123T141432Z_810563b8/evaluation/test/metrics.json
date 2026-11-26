@@ -1,0 +1,21 @@
+{
+  "split": "test",
+  "samples": 12630,
+  "accuracy": 0.978622,
+  "macro_precision": 0.964967,
+  "macro_recall": 0.963081,
+  "macro_f1": 0.962304,
+  "checkpoint_epoch": 8,
+  "run_id": "RESNET18_RESUME_20261123T141432Z_810563b8",
+  "framework": "PaddlePaddle",
+  "device": "cpu",
+  "config_sha256": "377c4ded98356e33f9b2a1781dc7809a0c5bf0c1532613f490c83cce5fdd6d17",
+  "input_sha256": {
+    "label_map.json": "b83728e966f5dde0499464887dc3d8d7a9a65b8fd7052721fcad920945561d07",
+    "dataset_summary.json": "d6303912307f017c2e86d6280cd85b01f54b694fd0868ae2caf0feb551139d6c",
+    "train.csv": "d62b574605591d1668524f0ed56d5c1018bb2d43a1fbc150f41f06270f0ae98b",
+    "val.csv": "13dea95e35a9355e77cd7fe7ec9513e2293b04f5664994e59f879d5dbd55a5b1",
+    "test.csv": "5a662b818fe83e1becdf83f9aefbf9b39a131cc50141f30fe7085eb07248fb48"
+  },
+  "checkpoint_sha256": "ec708a489d11cd3cfd9aa925bd74366a34db6c21b3f31e6651e18ce1806242b6"
+}
