@@ -1,0 +1,21 @@
+{
+  "split": "test",
+  "samples": 12630,
+  "accuracy": 0.971338,
+  "macro_precision": 0.955763,
+  "macro_recall": 0.950903,
+  "macro_f1": 0.949559,
+  "checkpoint_epoch": 9,
+  "run_id": "VGG11_20261124T063943Z_b08ee05b",
+  "framework": "PaddlePaddle",
+  "device": "cpu",
+  "config_sha256": "4fb8e7a7c8caa19511a8033069c6d941be9f1dfb7258c474d52f17126918682a",
+  "input_sha256": {
+    "label_map.json": "b83728e966f5dde0499464887dc3d8d7a9a65b8fd7052721fcad920945561d07",
+    "dataset_summary.json": "d6303912307f017c2e86d6280cd85b01f54b694fd0868ae2caf0feb551139d6c",
+    "train.csv": "d62b574605591d1668524f0ed56d5c1018bb2d43a1fbc150f41f06270f0ae98b",
+    "val.csv": "13dea95e35a9355e77cd7fe7ec9513e2293b04f5664994e59f879d5dbd55a5b1",
+    "test.csv": "5a662b818fe83e1becdf83f9aefbf9b39a131cc50141f30fe7085eb07248fb48"
+  },
+  "checkpoint_sha256": "0d390ec7cc3c0723d44a9540c1382fcdc9647659ceb0d1c9db0d5e40fc9c2b43"
+}
