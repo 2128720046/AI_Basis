@@ -1,0 +1,7 @@
+﻿experiment,sample_id,true_id,pred_id,confidence,relative_path,selection_rule
+R06,test_12364,3,5,0.992742,Test/12364.png,最高频混淆类别对中置信度中位样本
+R06,test_05667,27,21,0.596288,Test/05667.png,最低F1类别错误中的置信度中位样本
+R06,test_09003,14,29,0.999963,Test/09003.png,其余类别对中最高记录置信度样本，样本ID打破并列
+V05,test_04449,3,5,1.0,Test/04449.png,最高频混淆类别对中置信度中位样本
+V05,test_08422,27,23,0.445744,Test/08422.png,最低F1类别错误中的置信度中位样本
+V05,test_01200,5,2,1.0,Test/01200.png,其余类别对中最高记录置信度样本，样本ID打破并列

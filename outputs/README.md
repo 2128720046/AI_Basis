@@ -8,6 +8,8 @@
 | `runs/vgg11/<run_id>/` | VGG11 全量训练，同样的内部布局 |
 | `测试训练/<model>/<run_id>/` | 历史小样本测试训练，保留原运行编号、指标、权重和快照 |
 | `run_index.csv` | 管理工具仅汇总 `runs/` 中的全量训练 |
+| `report_figures_20261127/` | 经核验的 8 组训练图表、绘图 CSV、生成脚本与来源记录，见[交付索引](../reports/README.md) |
+| `plot_data/resnet18_best_training_history.csv` | 最佳 ResNet18 恢复训练后的完整 15 轮序列，避免重复拼接父子日志 |
 
 单次运行的 `checkpoints/` 存 best/last 别名、latest.json 指向的最近两份完整断点及逐轮 epoch_XXX.pdparams；恢复新建子运行，父目录和权重保留。`metrics_steps.csv`、`metrics_epochs.csv`、`console.log` 存日志；`evaluation/val/` 或 `evaluation/test/` 存评估。不要把权重移动到另一个模型或运行目录后继续训练。
 

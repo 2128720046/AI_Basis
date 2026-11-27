@@ -116,3 +116,23 @@ Thumbs.db
 /configs/environment.lock.txt
 *.pem
 *.key
+
+# Reviewed publication figures, plotting data and reproducible generator.
+!/outputs/report_figures_20261127/
+/outputs/report_figures_20261127/*
+!/outputs/report_figures_20261127/generate_figures.py
+!/outputs/report_figures_20261127/manifest.json
+!/outputs/report_figures_20261127/data/
+/outputs/report_figures_20261127/data/*
+!/outputs/report_figures_20261127/data/*.csv
+!/outputs/report_figures_20261127/figures/
+/outputs/report_figures_20261127/figures/*
+!/outputs/report_figures_20261127/figures/*.png
+!/outputs/report_figures_20261127/figures/*.pdf
+!/outputs/report_figures_20261127/figures/*.svg
+!/outputs/plot_data/
+/outputs/plot_data/*
+!/outputs/plot_data/resnet18_best_training_history.csv
+
+# Microsoft Word temporary owner files.
+~$*.docx

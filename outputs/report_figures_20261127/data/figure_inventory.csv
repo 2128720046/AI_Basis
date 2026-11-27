@@ -1,0 +1,11 @@
+﻿figure_group,title,png,pdf,svg,note
+1,Class distribution,figures/fig01_class_distribution.png,figures/fig01_class_distribution.pdf,figures/fig01_class_distribution.svg,Fixed train/validation/test split; shared sample-count scale.
+2,ResNet18 learning curves,figures/fig02_resnet18_training.png,figures/fig02_resnet18_training.pdf,figures/fig02_resnet18_training.svg,Complete 15 epochs; dotted line: best validation epoch 8. No smoothing.
+3,VGG11 learning curves,figures/fig03_vgg11_training.png,figures/fig03_vgg11_training.pdf,figures/fig03_vgg11_training.svg,Complete 10 epochs; dotted line: best validation epoch 9. No smoothing.
+4,Validation experiment comparison,figures/fig04_validation_experiments.png,figures/fig04_validation_experiments.pdf,figures/fig04_validation_experiments.svg,R01-R06 and V01-V06 map to experiment_mapping.csv; metrics from best validation epoch.
+5,Final test metrics,figures/fig05_test_metrics.png,figures/fig05_test_metrics.pdf,figures/fig05_test_metrics.svg,Single selected checkpoint per model; no repeated-seed uncertainty estimate.
+6,Row-normalized test confusion matrix,figures/fig06a_confusion_matrix.png,figures/fig06a_confusion_matrix.pdf,figures/fig06a_confusion_matrix.svg,Rows: true class; columns: predicted class. Each row sums to 100%.
+6,Row-normalized test confusion matrix,figures/fig06b_confusion_matrix.png,figures/fig06b_confusion_matrix.pdf,figures/fig06b_confusion_matrix.svg,Rows: true class; columns: predicted class. Each row sums to 100%.
+7,Per-class test recall and F1,figures/fig07a_per_class.png,figures/fig07a_per_class.pdf,figures/fig07a_per_class.svg,Part a: class IDs 0-21; part b: 22-42. Axis limited to 40-102%; all observations included.
+7,Per-class test recall and F1,figures/fig07b_per_class.png,figures/fig07b_per_class.pdf,figures/fig07b_per_class.svg,Part a: class IDs 0-21; part b: 22-42. Axis limited to 40-102%; all observations included.
+8,Selected test errors,figures/fig08_error_examples.png,figures/fig08_error_examples.pdf,figures/fig08_error_examples.svg,"T=true class ID; P=predicted class ID. Confidence rounded to 2 decimals; 100.00% can result from rounding. Cases are selected, not a random sample."
