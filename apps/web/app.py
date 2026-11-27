@@ -7,19 +7,21 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 import io
 import logging
 import math
 import sys
 import threading
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 
@@ -27,6 +29,7 @@ from traffic_sign.config import ContractError, read_json
 from traffic_sign.inference import RunArtifacts, inspect_run, load_run, predict_image
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+TEST_MANIFEST = ROOT / "metadata/splits/test.csv"
 SUPPORTED_MODELS = ("resnet18", "vgg11")
 ACCEPT = ("image/png", "image/jpeg")
 ALLOWED_FORMATS = {"PNG", "JPEG"}
@@ -118,6 +121,51 @@ class RunRegistry:
                                "推理暂时不可用，请稍后重试") from exc
 
 
+def upload_filename(value: str | None) -> str:
+    """只取文件名，兼容浏览器可能提交的 Windows 反斜杠路径。"""
+    return PurePosixPath((value or "").replace("\\", "/")).name
+
+
+def load_test_labels(manifest: Path) -> dict[str, tuple[int, str]]:
+    """按文件名索引测试集标准标签；清单缺失或不可读时关闭对照功能。"""
+    labels = {}
+    try:
+        with Path(manifest).open(newline="", encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                relative_path = (row.get("relative_path") or "").strip()
+                raw_label = (row.get("label") or "").strip()
+                if not relative_path or not raw_label:
+                    continue
+                try:
+                    class_id = int(raw_label)
+                except ValueError:
+                    continue
+                filename = upload_filename(relative_path)
+                if filename:
+                    labels[filename] = (class_id, relative_path)
+    except OSError as exc:
+        LOGGER.warning("无法读取测试集标签文件 %s，将不展示标准结果对照: %s", manifest, exc)
+        return {}
+    return labels
+
+
+class NoCacheStaticFiles(StaticFiles):
+    """本地演示禁用浏览器缓存，避免后端重启后页面仍使用旧前端资源。"""
+
+    def file_response(self, full_path, stat_result, scope, status_code=200):
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+
+def asset_version() -> str:
+    """静态资源内容哈希；写入 index.html 的查询串，避免浏览器复用旧缓存。"""
+    digest = hashlib.sha256()
+    for name in ("styles.css", "app.js"):
+        digest.update((STATIC_DIR / name).read_bytes())
+    return digest.hexdigest()[:12]
+
+
 def decode_image(payload: bytes) -> Image.Image:
     try:
         with Image.open(io.BytesIO(payload)) as image:
@@ -133,9 +181,11 @@ def decode_image(payload: bytes) -> Image.Image:
 
 
 def create_app(run_dirs, *, runs_root=None, max_bytes: int = MAX_BYTES,
-               loader=load_run, predictor=predict_image) -> FastAPI:
+               loader=load_run, predictor=predict_image,
+               test_manifest: Path | None = None) -> FastAPI:
     registry = RunRegistry(run_dirs, runs_root or ROOT / "outputs/runs",
                            loader=loader, predictor=predictor)
+    test_labels = load_test_labels(test_manifest or TEST_MANIFEST)
     app = FastAPI(title="交通标志识别", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.registry = registry
 
@@ -155,6 +205,7 @@ def create_app(run_dirs, *, runs_root=None, max_bytes: int = MAX_BYTES,
     async def predict(run_id: str = Form(...), file: UploadFile = File(...)):
         if not registry.contains(run_id):
             raise ApiError(400, "unknown_run", "未登记的运行，请使用启动参数登记该运行")
+        filename = upload_filename(file.filename)
         try:
             payload = await file.read(max_bytes + 1)
         except Exception as exc:
@@ -187,14 +238,25 @@ def create_app(run_dirs, *, runs_root=None, max_bytes: int = MAX_BYTES,
                 or not math.isfinite(confidence) or not 0.0 <= confidence <= 1.0):
             LOGGER.error("推理结果字段无效: %r", result)
             raise ApiError(500, "internal_error", "服务端处理请求失败，请稍后重试")
+        label = test_labels.get(filename) if filename else None
+        ground_truth = None
+        if label is not None and 0 <= label[0] < len(artifacts.class_names):
+            ground_truth = {"class_id": label[0],
+                            "class_name": artifacts.class_names[label[0]],
+                            "relative_path": label[1]}
         return {"run_id": artifacts.run_id, "model_name": artifacts.model_name,
-                "class_id": class_id, "class_name": class_name, "confidence": float(confidence)}
+                "class_id": class_id, "class_name": class_name, "confidence": float(confidence),
+                "ground_truth": ground_truth}
 
     @app.get("/", include_in_schema=False)
     async def index():
-        return FileResponse(STATIC_DIR / "index.html", media_type="text/html; charset=utf-8")
+        version = asset_version()
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        for name in ("styles.css", "app.js"):
+            html = html.replace(f"/static/{name}", f"/static/{name}?v={version}")
+        return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
-    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+    app.mount("/static", NoCacheStaticFiles(directory=STATIC_DIR), name="static")
     return app
 
 

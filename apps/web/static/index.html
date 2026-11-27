@@ -118,6 +118,17 @@
               <span data-level="high">高 ≥85%</span>
             </p>
           </div>
+          <div id="ground-truth" class="compare" hidden>
+            <div class="compare-head">
+              <span class="readout-label">测试集标准结果</span>
+              <span id="ground-truth-verdict" class="compare-verdict"></span>
+            </div>
+            <div class="compare-body">
+              <span id="ground-truth-id" class="compare-id"></span>
+              <span id="ground-truth-name" class="compare-name"></span>
+            </div>
+            <p id="ground-truth-source" class="compare-source"></p>
+          </div>
           <h3>本次运行</h3>
           <dl class="meta-grid">
             <div class="wide"><dt>run_id</dt><dd id="result-run-id" class="wrap"></dd></div>
@@ -140,7 +151,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>本页面只做本地单图预测；“置信度”是模型对本次图片的类别概率，不表示验证集准确率。</p>
+    <p>本页面只做本地单图预测；“置信度”是模型对本次图片的类别概率，不表示验证集准确率。文件名命中测试集清单时，额外显示标准标签用于对照。</p>
   </footer>
 
   <noscript><p class="noscript">需要启用 JavaScript 才能使用预测功能。</p></noscript>

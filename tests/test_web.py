@@ -136,6 +136,36 @@ class WebContractTests(unittest.TestCase):
                 self.assertEqual(self.seen["image"].size, (8, 8))
         self.assertEqual(self.loaded, [self.vgg.resolve()])
 
+    def test_test_set_filename_returns_ground_truth(self):
+        manifest = self.root / "metadata/splits/test.csv"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text(
+            "sample_id,relative_path,label,track_id,file_sha256\n"
+            "test_00007,Test/00007.png,7,,\n"
+            "test_00008,Test/00008.png,8,,\n", encoding="utf-8")
+        client = TestClient(web_app.create_app(
+            [self.vgg], runs_root=self.runs_root, test_manifest=manifest,
+            loader=lambda path: {},
+            predictor=lambda image, ckpt: {"class_id": 7, "class_name": "测试类别7",
+                                           "confidence": 0.75}))
+        with self.subTest(filename="00007.png"):
+            response = client.post("/api/predict", data={"run_id": self.vgg_run_id},
+                                   files={"file": ("00007.png", image_bytes(), "image/png")})
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.json()["ground_truth"],
+                             {"class_id": 7, "class_name": "测试类别7",
+                              "relative_path": "Test/00007.png"})
+        with self.subTest(filename="00008.png"):
+            response = client.post("/api/predict", data={"run_id": self.vgg_run_id},
+                                   files={"file": ("00008.png", image_bytes(), "image/png")})
+            self.assertEqual(response.json()["ground_truth"],
+                             {"class_id": 8, "class_name": "测试类别8",
+                              "relative_path": "Test/00008.png"})
+        with self.subTest(filename="other.png"):
+            response = client.post("/api/predict", data={"run_id": self.vgg_run_id},
+                                   files={"file": ("other.png", image_bytes(), "image/png")})
+            self.assertIsNone(response.json()["ground_truth"])
+
     def test_unknown_run_is_rejected_before_file_processing(self):
         response = self.post("NOT_REGISTERED", image_bytes())
         self.assertEqual(response.status_code, 400)
@@ -237,15 +267,23 @@ class WebContractTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response.headers["content-type"])
+        self.assertEqual(response.headers["cache-control"], "no-store")
         html = response.text
         for marker in ('id="run-select"', 'id="file-input"', 'id="result"',
-                       'id="predict-button"', 'id="reset-button"'):
+                       'id="predict-button"', 'id="reset-button"',
+                       'id="ground-truth"'):
             self.assertIn(marker, html)
+        for name in ("styles.css", "app.js"):
+            self.assertIn(f"/static/{name}?v=", html)
+        versioned = self.client.get("/static/app.js?v=test")
+        self.assertEqual(versioned.status_code, 200)
+        self.assertEqual(versioned.headers["cache-control"], "no-store")
         for path, content_type in (("/static/styles.css", "text/css"),
                                    ("/static/app.js", "javascript")):
             asset = self.client.get(path)
             self.assertEqual(asset.status_code, 200)
             self.assertIn(content_type, asset.headers["content-type"])
+            self.assertEqual(asset.headers["cache-control"], "no-store")
             text = asset.text
             self.assertNotIn("http://", text)
             self.assertNotIn("https://", text)

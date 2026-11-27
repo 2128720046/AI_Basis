@@ -20,6 +20,11 @@ const el = {
   resultConfidence: document.getElementById("result-confidence"),
   confidenceBlock: document.getElementById("confidence-block"),
   confidenceFill: document.getElementById("confidence-fill"),
+  groundTruth: document.getElementById("ground-truth"),
+  groundTruthVerdict: document.getElementById("ground-truth-verdict"),
+  groundTruthId: document.getElementById("ground-truth-id"),
+  groundTruthName: document.getElementById("ground-truth-name"),
+  groundTruthSource: document.getElementById("ground-truth-source"),
   resultRunId: document.getElementById("result-run-id"),
   resultModel: document.getElementById("result-model"),
   resultEpoch: document.getElementById("result-epoch"),
@@ -117,6 +122,25 @@ function renderAlert() {
   }
 }
 
+// 文件名命中测试集清单时，展示标准标签并对照本次预测。
+function renderGroundTruth(result) {
+  const truth = result ? result.ground_truth : null;
+  const valid = truth && Number.isInteger(truth.class_id)
+    && typeof truth.class_name === "string";
+  el.groundTruth.hidden = !valid;
+  if (!valid) {
+    return;
+  }
+  const matched = truth.class_id === result.class_id;
+  el.groundTruth.dataset.verdict = matched ? "match" : "mismatch";
+  el.groundTruthVerdict.textContent = matched ? "与预测一致" : "与预测不一致";
+  el.groundTruthId.textContent = String(truth.class_id);
+  el.groundTruthName.textContent = truth.class_name;
+  el.groundTruthSource.textContent = typeof truth.relative_path === "string" && truth.relative_path
+    ? `标准标签来自测试集清单 · ${truth.relative_path}`
+    : "标准标签来自测试集清单";
+}
+
 function renderResult() {
   if (state.phase === "success" && state.result) {
     const result = state.result;
@@ -133,10 +157,12 @@ function renderResult() {
     el.resultEpoch.textContent = Number.isInteger(run.best_epoch) ? `第 ${run.best_epoch} 轮` : "未记录";
     el.resultAccuracy.textContent = formatMetric(run.val_accuracy);
     el.resultF1.textContent = formatMetric(run.val_macro_f1);
+    renderGroundTruth(result);
     return;
   }
 
   el.resultSuccess.hidden = true;
+  el.groundTruth.hidden = true;
   el.resultEmpty.hidden = false;
   if (state.phase === "loading") {
     el.resultEmptyText.textContent = "正在加载运行列表…";
