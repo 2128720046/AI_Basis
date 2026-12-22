@@ -4,11 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>交通标志识别 · 本地单图预测</title>
+  <!-- 样式表同源加载；后端返回首页时会给链接追加内容哈希查询串，避免旧缓存。 -->
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
+  <!-- 顶部品牌与说明区：展示系统名称和“本地单图预测、不上传外部服务”的使用边界。 -->
   <header class="site-header">
     <div class="header-inner">
+      <!-- 品牌图形：仿道路编号牌展示类别数 43 与数据集名 GTSRB。 -->
       <div class="brand">
         <span class="route-plate" aria-hidden="true">
           <span class="route-num">43</span>
@@ -19,6 +22,7 @@
           <h1>交通标志识别</h1>
         </div>
       </div>
+      <!-- 运行方式说明；与 Footer 一起提示本页面只做本地实时推理，不展示训练统计结论。 -->
       <p class="header-note">
         <span class="note-plate">本地单图预测</span>
         离线加载已登记的运行权重，不上传外部服务
@@ -26,36 +30,45 @@
     </div>
   </header>
 
+  <!-- 主工作区采用左右两栏：左侧选择运行与图片，右侧展示预测和运行信息。 -->
   <main class="layout">
+    <!-- 左侧输入面板：对应 app.js 中 el.runSelect、el.dropzone、el.fileInput、el.resetButton 等节点。 -->
     <section class="panel" aria-labelledby="input-title">
       <div class="panel-head">
         <span class="panel-index" aria-hidden="true">01</span>
         <h2 id="input-title">选择运行与图片</h2>
+        <!-- 重置按钮：清空文件、结果、错误和预览，并中止正在进行的预测请求。 -->
         <button id="reset-button" type="button" class="icon-button"
                 aria-label="重置" title="重置" disabled>↻</button>
       </div>
 
+      <!-- 运行选择区：选项由 /api/bootstrap 返回的可用运行动态填充，值为 run_id。 -->
       <div class="field">
         <div class="field-head">
           <label for="run-select">运行</label>
           <span class="field-aux" aria-hidden="true">RUNTIME</span>
         </div>
         <div class="select-wrap">
+          <!-- 初始化前禁用；app.js 的 renderRunOptions 会清空占位项并重建真实选项。 -->
           <select id="run-select" disabled>
             <option>正在加载运行列表…</option>
           </select>
         </div>
       </div>
 
+      <!-- 图片选择区：label 充当可点击/可键盘操作的拖放区，真实 file input 视觉隐藏。 -->
       <div class="field">
         <div class="field-head">
           <span class="field-label">图片</span>
           <span class="field-aux" aria-hidden="true">IMAGE</span>
         </div>
+        <!-- dropzone 同时支持点击、Enter/空格打开文件框以及拖放；键盘焦点和状态由 app.js 同步。 -->
         <label id="dropzone" class="dropzone" for="file-input" tabindex="0"
                role="button" aria-controls="file-input" aria-describedby="upload-hint">
+          <!-- 隐藏的文件输入控件；accept 与后端上传限制一致，disabled 由 render() 控制。 -->
           <input id="file-input" class="visually-hidden" type="file"
                  accept="image/png,image/jpeg" tabindex="-1" disabled>
+          <!-- 未选择图片时显示的上传图标和提示文案。 -->
           <span class="dropzone-empty">
             <svg class="dropzone-icon" viewBox="0 0 48 48" width="42" height="42"
                  aria-hidden="true" focusable="false">
@@ -67,22 +80,30 @@
             <span class="dropzone-title">点击选择或拖放图片</span>
             <span id="upload-hint" class="dropzone-hint">支持 PNG / JPEG，单个文件最大 10 MiB</span>
           </span>
+          <!-- 已选图片预览：src 指向 app.js 创建并管理的 Object URL。 -->
           <img id="preview" class="dropzone-preview" alt="已选图片预览">
+          <!-- 已选图片后覆盖在预览上的重新上传提示。 -->
           <span class="dropzone-badge">点击重新上传</span>
         </label>
+        <!-- 文件元信息行：显示文件名和格式化后的文件大小，无文件时隐藏。 -->
         <p id="file-meta" class="file-meta" hidden></p>
       </div>
 
+      <!-- 错误提示区：role=alert 与 aria-live 确保读屏器及时播报校验或请求错误。 -->
       <p id="alert" class="alert" role="alert" aria-live="assertive" hidden></p>
     </section>
 
+    <!-- 右侧结果面板：由 app.js 根据 state.phase 在空状态与成功详情之间切换。 -->
     <section class="panel" aria-labelledby="result-title">
       <div class="panel-head">
         <span class="panel-index" aria-hidden="true">02</span>
         <h2 id="result-title">预测结果</h2>
       </div>
+      <!-- 结果容器；aria-busy 在 predicting 阶段为 true，提示辅助技术当前正在计算。 -->
       <div id="result" class="result" aria-live="polite" aria-busy="false">
+        <!-- 空状态/加载/错误/预测中提示区，包含发起预测的播放按钮。 -->
         <div id="result-empty" class="empty">
+          <!-- 播放按钮：仅在已选运行和图片且当前非预测状态时可用，点击调用 predict()。 -->
           <button id="predict-button" class="play-button" type="button"
                   aria-label="开始预测" title="开始预测" disabled>
             <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
@@ -91,8 +112,10 @@
           </button>
           <p id="result-empty-text" class="empty-text">选择运行和图片后开始预测。</p>
         </div>
+        <!-- 成功结果区：初始隐藏，只有 /api/predict 响应通过前端校验后才显示。 -->
         <div id="result-success" class="result-success" hidden>
           <p class="result-status">预测成功</p>
+          <!-- 类别读数：左侧类别 ID、右侧中文类别名，均来自后端预测字段。 -->
           <div class="readout">
             <div class="readout-id">
               <span class="readout-label">类别 ID</span>
@@ -103,6 +126,7 @@
               <p id="result-class-name"></p>
             </div>
           </div>
+          <!-- 置信度区：data-level 取 high/mid/low 切换指示灯颜色，填充宽度表示百分比。 -->
           <div id="confidence-block" class="confidence-block" data-level="high">
             <div class="confidence-head">
               <span class="readout-label"><span class="confidence-light" aria-hidden="true"></span>置信度</span>
@@ -118,6 +142,7 @@
               <span data-level="high">高 ≥85%</span>
             </p>
           </div>
+          <!-- 可选的标准答案对照区：仅当上传文件名命中测试集清单时由 app.js 显示。 -->
           <div id="ground-truth" class="compare" hidden>
             <div class="compare-head">
               <span class="readout-label">测试集标准结果</span>
@@ -129,6 +154,7 @@
             </div>
             <p id="ground-truth-source" class="compare-source"></p>
           </div>
+          <!-- 本次运行元信息：展示 run_id、模型、最佳轮次以及该运行的验证指标。 -->
           <h3>本次运行</h3>
           <dl class="meta-grid">
             <div class="wide"><dt>run_id</dt><dd id="result-run-id" class="wrap"></dd></div>
@@ -137,6 +163,7 @@
             <div><dt>验证 Accuracy</dt><dd id="result-accuracy"></dd></div>
             <div><dt>验证 Macro-F1</dt><dd id="result-f1"></dd></div>
           </dl>
+          <!-- 重新预测按钮：复用当前文件和运行再次请求，与播放按钮共用 predict()。 -->
           <div class="result-actions">
             <button id="repredict-button" type="button" class="secondary repredict-button">
               <svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true" focusable="false">
@@ -150,11 +177,14 @@
     </section>
   </main>
 
+  <!-- 页脚：明确置信度与验证集准确率的区别，并说明标准答案对照的来源条件。 -->
   <footer class="site-footer">
     <p>本页面只做本地单图预测；“置信度”是模型对本次图片的类别概率，不表示验证集准确率。文件名命中测试集清单时，额外显示标准标签用于对照。</p>
   </footer>
 
+  <!-- 浏览器禁用脚本时的替代说明。 -->
   <noscript><p class="noscript">需要启用 JavaScript 才能使用预测功能。</p></noscript>
+  <!-- 延迟执行前端脚本，确保 DOM 节点已全部解析后再绑定事件并请求初始化接口。 -->
   <script src="/static/app.js" defer></script>
 </body>
 </html>

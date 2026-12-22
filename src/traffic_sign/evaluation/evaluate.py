@@ -26,6 +26,7 @@ from traffic_sign.training.train import resolve_device
 
 
 def main():
+    """加载已完成运行的 best 权重，在指定验证集或测试集上评估并写出产物。"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", required=True, help="完整运行目录")
     parser.add_argument("--split", default="val", choices=["val", "test"])
@@ -33,12 +34,14 @@ def main():
     parser.add_argument("--device", default=None, help="显式指定评估设备，记录在 metrics.json")
     args = parser.parse_args()
 
+    # 统一解析仓库根目录和运行目录，允许从任意工作目录传入相对路径。
     root = Path(args.root).resolve()
     run_dir = Path(args.run)
     if not run_dir.is_absolute():
         run_dir = root / run_dir
     config = json.loads((run_dir / "config.resolved.json").read_text(encoding="utf-8"))
 
+    # 只允许评估完整结束的运行；历史小样本试跑不能使用官方测试集。
     run = read_json(run_dir / "run.json")
     if run["status"] != "completed":
         raise ContractError("仅评估已完成的运行")
@@ -46,6 +49,7 @@ def main():
         raise ContractError("历史测试训练禁止使用官方测试集")
     device = args.device or config["runtime"]["device"]
     resolve_device(device)
+    # 评估必须加载 best 权重，并确认它和训练摘要记录的哈希一致。
     checkpoint_path = run_dir / "checkpoints/best.pdparams"
     if not checkpoint_path.is_file():
         raise ContractError("缺少 Paddle 权重；旧框架权重不能直接加载，需重新训练")
@@ -53,6 +57,7 @@ def main():
     if file_hash(checkpoint_path) != summary["best_checkpoint_sha256"]:
         raise ContractError("权重哈希与训练摘要不一致")
     provenance = read_json(run_dir / "provenance.json")
+    # 配置快照和每个输入快照都要和 provenance 记录一致，防止评估的是另一套实验。
     if json_hash(config) != provenance["config_sha256"]:
         raise ContractError("配置快照哈希不匹配")
     for name, digest in provenance["input_sha256"].items():
@@ -60,6 +65,7 @@ def main():
             raise ContractError(f"输入快照哈希不匹配: {name}")
     model = build_model(config)
     model.set_state_dict(paddle.load(str(checkpoint_path)))
+    # 评估模式关闭 Dropout，并使用固定的 BN 统计量；输入只来自运行快照。
     model.eval()
     loaders, splits = build_loaders(config, root, training=False,
         manifest_root=run_dir / "inputs", requested_splits=(args.split,))
@@ -69,6 +75,7 @@ def main():
     with paddle.no_grad():
         for images, labels, ids in loader:
             outputs = model(images)
+            # 模型输出 logits；评估阶段统一做 softmax 得到 43 类概率。
             probs = paddle.nn.functional.softmax(outputs, axis=1).numpy()
             probabilities.append(probs)
             predictions.append(probs.argmax(1))
@@ -78,13 +85,16 @@ def main():
     targets = np.concatenate(targets)
     predictions = np.concatenate(predictions)
     probabilities = np.concatenate(probabilities)
+    # 指标按固定 43 类计算，并保留逐类 support、P/R/F1 和混淆矩阵。
     metrics = compute_metrics(targets, predictions, config["dataset"]["num_classes"])
 
+    # 输出类别中文名和本次评估产物目录。
     labels = json.loads((run_dir / "inputs/label_map.json").read_text(encoding="utf-8"))
     names = [item["name_zh"] for item in labels]
     out_dir = run_dir / "evaluation" / args.split
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    # 逐类表：记录每个类别 ID、中文名、Precision、Recall、F1 和真实样本数。
     with (out_dir / "per_class.csv").open("w", newline="", encoding="utf-8-sig") as stream:
         writer = csv.writer(stream)
         writer.writerow(["class_id", "name_zh", "precision", "recall", "f1", "support"])
@@ -93,12 +103,14 @@ def main():
                              round(metrics["per_class_recall"][i], 6),
                              round(metrics["per_class_f1"][i], 6), metrics["support"][i]])
 
+    # 预测明细：保留每个样本的真实/预测标签、预测置信度和 43 类概率，便于重算指标。
     with (out_dir / "predictions.csv").open("w", newline="", encoding="utf-8-sig") as stream:
         writer = csv.writer(stream)
         writer.writerow(["sample_id", "true_id", "pred_id", "confidence"] + [f"prob_{i}" for i in range(config["dataset"]["num_classes"])])
         for sid, true_id, pred_id, probs in zip(sample_ids, targets, predictions, probabilities):
             writer.writerow([sid, int(true_id), int(pred_id), round(float(probs[pred_id]), 6), *[float(v) for v in probs]])
 
+    # 错例表只列出真实类别和预测类别不同的样本，供报告做错误分析。
     with (out_dir / "errors.csv").open("w", newline="", encoding="utf-8-sig") as stream:
         writer = csv.writer(stream)
         writer.writerow(["sample_id", "true_id", "pred_id", "confidence", "true_name", "pred_name"])
@@ -108,6 +120,7 @@ def main():
                                  round(float(probs[pred_id]), 6), names[true_id], names[pred_id]])
 
     cm = metrics["confusion"]
+    # 混淆矩阵同时保存原始整数矩阵和可视化 PNG；行=真实类别，列=预测类别。
     np.savetxt(out_dir / "confusion_matrix.csv", cm, fmt="%d", delimiter=",")
 
     figure, axis = plt.subplots(figsize=(8, 7))
@@ -121,6 +134,7 @@ def main():
     plt.close(figure)
 
     summary = {
+        # 摘要只记录评估结论和追溯哈希，不把未验证的能力写成事实。
         "split": args.split,
         "samples": int(len(targets)),
         "accuracy": round(metrics["accuracy"], 6),
